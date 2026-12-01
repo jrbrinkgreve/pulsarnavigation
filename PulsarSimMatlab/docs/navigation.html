@@ -23,9 +23,157 @@ filter <a class="cite" href="references.html#ref-kalman1960">[41]</a> and smooth
 </ol></div>
 
 <h2 id="signal">10.1 The navigation signal</h2>
+<p>A TOA is a time in seconds. It says something about position once it is compared with a prediction. The observer assumes a site and
+predicts when each pulse arrives there (<a href="fold.html#prediction">phase prediction</a>), and the residual is the TOA minus that
+prediction. If the true site lies an offset \(\delta\mathbf{x}\) from the assumed one, the pulse front reaches it earlier or later by
+the part of the offset that points along the line of sight to the pulsar (Figure 10.1a):
+\(r = -\,\delta\mathbf{x}\cdot\hat{\mathbf{n}}/c\), plus a constant. One microsecond of residual is 300 m. An offset across the
+line of sight changes nothing, so one TOA measures one component of the position.</p>
+<p>The other components come from the Earth's rotation. Seen from the turning Earth, the pulsar's direction goes round once per sidereal
+day, so the same offset projects differently at different hours (Figure 10.1b). An offset in the equatorial plane points along the line of
+sight at one hour, across it six hours later, and against it after twelve. Its residual is therefore a daily sine. The amplitude is the size
+of the offset times the cosine of the pulsar's declination, 193 µs for 100 km and B0329+54. The phase says where the offset points: east, or
+radial, which is away from the Earth's axis. A fit of TOAs at many hour angles gives both. The rotating Earth acts as a moving receiver,
+and time takes the place of more pulsars.</p>
+<p>The third component, along the Earth's axis, does not turn. It moves every TOA of a pulsar by the same amount, 272 µs for 100 km and
+B0329+54, and a constant shift looks the same as a clock offset or an offset of the pulsar's own phase. Two things can separate them
+(Figure 10.1c). If the observer once knew its position and time, the constant is known, and the fit gives all three components. This is the
+calibrated start of the fit (<a href="#navfit">Section 10.2</a>). Otherwise the site can be taken to lie on the Earth's surface. The
+distance from the axis then fixes the latitude, because one kilometre to the north at 52° N brings the site 0.79 km closer to the axis. That
+route belongs to the redesign for a site that is not known beforehand, which is not built (<a href="#next">Section 10.5</a>).</p>
+<figure class="scroll">
+<svg class="wide" viewBox="0 0 860 856" role="img" aria-label="From a residual to a position. One TOA measures the site offset along the line of sight to the pulsar. The Earth's rotation turns an eastward offset from later to earlier and back within a day, so the equatorial components give a daily sine and the component along the axis a constant. The constant is separated by a calibrated start or by a site on the Earth's surface">
+  <defs>
+    <marker id="ar-nl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  <text class="ttl" x="10.0" y="16.0" text-anchor="start">a · one TOA: the offset along the line of sight</text>
+  <path class="grid" d="M60 44 V250"/>
+  <path class="grid" d="M130 44 V250"/>
+  <path class="grid" d="M200 44 V250"/>
+  <path class="grid" d="M270 44 V250"/>
+  <path class="grid" d="M340 44 V250"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M340 58 H292"/>
+  <text class="sub" x="346.0" y="62.0" text-anchor="start">pulse fronts, moving at c</text>
+  <path class="line" marker-end="url(#ar-nl)" d="M290 268 H400"/>
+  <text class="sub" x="286.0" y="272.0" text-anchor="end">to the pulsar, n</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M150 200 L266 123"/>
+  <text class="lbl" x="200.0" y="152.0" text-anchor="end">offset δx</text>
+  <path class="s2" d="M150 200 H270"/>
+  <path class="dash" d="M270 200 V126"/>
+  <circle class="frame" cx="150" cy="200" r="5"/>
+  <circle class="dot" cx="270" cy="120" r="5"/>
+  <text class="sub" x="140.0" y="194.0" text-anchor="end">assumed site</text>
+  <text class="sub" x="280.0" y="124.0" text-anchor="start">true site</text>
+  <text class="sub" x="210.0" y="220.0" text-anchor="middle">along n: 100 km = 334 µs earlier</text>
+  <text class="sub" x="278.0" y="172.0" text-anchor="start">across n: no change</text>
+  <text class="lbl" x="10.0" y="296.0" text-anchor="start">residual r = −(δx · n) / c.  One microsecond is 300 m along the line of sight.</text>
+  <text class="ttl" x="450.0" y="16.0" text-anchor="start">b · the Earth turns: the same eastward offset at four hours</text>
+  <circle class="thin" cx="600" cy="160" r="78"/>
+  <circle class="dot" cx="600" cy="160" r="2.5"/>
+  <text class="sub" x="600.0" y="176.0" text-anchor="middle">north pole</text>
+  <path class="line" marker-end="url(#ar-nl)" d="M634 138 A40 40 0 0 0 586 123"/>
+  <text class="sub" x="602.0" y="116.0" text-anchor="middle">rotation</text>
+  <path class="line" marker-end="url(#ar-nl)" d="M740 160 H828"/>
+  <text class="sub" x="784.0" y="152.0" text-anchor="middle">to the pulsar</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M678.0 160.0 L678.0 124.0"/>
+  <circle class="frame" cx="678.0" cy="160.0" r="4"/>
+  <text class="sub" x="688.0" y="176.0" text-anchor="start">0 µs</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M600.0 82.0 L564.0 82.0"/>
+  <circle class="frame" cx="600.0" cy="82.0" r="4"/>
+  <text class="sub" x="582.0" y="70.0" text-anchor="middle">+193 µs (later)</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M522.0 160.0 L522.0 196.0"/>
+  <circle class="frame" cx="522.0" cy="160.0" r="4"/>
+  <text class="sub" x="512.0" y="152.0" text-anchor="end">0 µs</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M600.0 238.0 L636.0 238.0"/>
+  <circle class="frame" cx="600.0" cy="238.0" r="4"/>
+  <text class="sub" x="618.0" y="260.0" text-anchor="middle">−193 µs (earlier)</text>
+  <text class="lbl" x="450.0" y="282.0" text-anchor="start">Seen from above the pole. Blue arrow: the offset,</text>
+  <text class="lbl" x="450.0" y="298.0" text-anchor="start">100 km east of the assumed site (circle).</text>
+  <text class="ttl" x="10.0" y="338.0" text-anchor="start">the residual over one sidereal day, for 100 km of offset and B0329+54</text>
+  <path class="axis" d="M70 496 H540"/>
+  <path class="axis" d="M70 372 V496"/>
+  <path class="axis" d="M70.0 496 v5"/>
+  <text class="sub" x="70.0" y="514" text-anchor="middle">0</text>
+  <path class="axis" d="M187.5 496 v5"/>
+  <text class="sub" x="187.5" y="514" text-anchor="middle">6</text>
+  <path class="axis" d="M305.0 496 v5"/>
+  <text class="sub" x="305.0" y="514" text-anchor="middle">12</text>
+  <path class="axis" d="M422.5 496 v5"/>
+  <text class="sub" x="422.5" y="514" text-anchor="middle">18</text>
+  <path class="axis" d="M540.0 496 v5"/>
+  <text class="sub" x="540.0" y="514" text-anchor="middle">24</text>
+  <path class="axis" d="M70 471.6 h-5"/>
+  <text class="sub" x="62" y="475.6" text-anchor="end">-200</text>
+  <path class="axis" d="M70 434.0 h-5"/>
+  <text class="sub" x="62" y="438.0" text-anchor="end">0</text>
+  <path class="axis" d="M70 396.4 h-5"/>
+  <text class="sub" x="62" y="400.4" text-anchor="end">200</text>
+  <text class="sub" x="305.0" y="530" text-anchor="middle">hour angle of the pulsar [h]</text>
+  <text class="sub" x="70" y="364" text-anchor="start">residual [µs]</text>
+  <path class="grid" d="M70 434.0 H540"/>
+  <path class="s1" d="M70.0 434.0 L72.0 433.0 L73.9 432.1 L75.9 431.2 L77.8 430.2 L79.8 429.3 L81.8 428.3 L83.7 427.4 L85.7 426.4 L87.6 425.5 L89.6 424.6 L91.5 423.7 L93.5 422.8 L95.5 421.9 L97.4 421.0 L99.4 420.1 L101.3 419.2 L103.3 418.4 L105.2 417.5 L107.2 416.7 L109.2 415.8 L111.1 415.0 L113.1 414.2 L115.0 413.4 L117.0 412.7 L119.0 411.9 L120.9 411.1 L122.9 410.4 L124.8 409.7 L126.8 409.0 L128.8 408.3 L130.7 407.7 L132.7 407.0 L134.6 406.4 L136.6 405.8 L138.5 405.2 L140.5 404.6 L142.5 404.1 L144.4 403.5 L146.4 403.0 L148.3 402.5 L150.3 402.1 L152.2 401.6 L154.2 401.2 L156.2 400.8 L158.1 400.4 L160.1 400.1 L162.0 399.8 L164.0 399.5 L166.0 399.2 L167.9 398.9 L169.9 398.7 L171.8 398.5 L173.8 398.3 L175.8 398.1 L177.7 398.0 L179.7 397.9 L181.6 397.8 L183.6 397.7 L185.5 397.7 L187.5 397.7 L189.5 397.7 L191.4 397.7 L193.4 397.8 L195.3 397.9 L197.3 398.0 L199.2 398.1 L201.2 398.3 L203.2 398.5 L205.1 398.7 L207.1 398.9 L209.0 399.2 L211.0 399.5 L213.0 399.8 L214.9 400.1 L216.9 400.4 L218.8 400.8 L220.8 401.2 L222.8 401.6 L224.7 402.1 L226.7 402.5 L228.6 403.0 L230.6 403.5 L232.5 404.1 L234.5 404.6 L236.5 405.2 L238.4 405.8 L240.4 406.4 L242.3 407.0 L244.3 407.7 L246.2 408.3 L248.2 409.0 L250.2 409.7 L252.1 410.4 L254.1 411.1 L256.0 411.9 L258.0 412.7 L260.0 413.4 L261.9 414.2 L263.9 415.0 L265.8 415.8 L267.8 416.7 L269.8 417.5 L271.7 418.4 L273.7 419.2 L275.6 420.1 L277.6 421.0 L279.5 421.9 L281.5 422.8 L283.5 423.7 L285.4 424.6 L287.4 425.5 L289.3 426.4 L291.3 427.4 L293.2 428.3 L295.2 429.3 L297.2 430.2 L299.1 431.2 L301.1 432.1 L303.0 433.0 L305.0 434.0 L307.0 435.0 L308.9 435.9 L310.9 436.8 L312.8 437.8 L314.8 438.7 L316.8 439.7 L318.7 440.6 L320.7 441.6 L322.6 442.5 L324.6 443.4 L326.5 444.3 L328.5 445.2 L330.5 446.1 L332.4 447.0 L334.4 447.9 L336.3 448.8 L338.3 449.6 L340.3 450.5 L342.2 451.3 L344.2 452.2 L346.1 453.0 L348.1 453.8 L350.0 454.6 L352.0 455.3 L354.0 456.1 L355.9 456.9 L357.9 457.6 L359.8 458.3 L361.8 459.0 L363.8 459.7 L365.7 460.3 L367.7 461.0 L369.6 461.6 L371.6 462.2 L373.5 462.8 L375.5 463.4 L377.5 463.9 L379.4 464.5 L381.4 465.0 L383.3 465.5 L385.3 465.9 L387.2 466.4 L389.2 466.8 L391.2 467.2 L393.1 467.6 L395.1 467.9 L397.0 468.2 L399.0 468.5 L401.0 468.8 L402.9 469.1 L404.9 469.3 L406.8 469.5 L408.8 469.7 L410.8 469.9 L412.7 470.0 L414.7 470.1 L416.6 470.2 L418.6 470.3 L420.5 470.3 L422.5 470.3 L424.5 470.3 L426.4 470.3 L428.4 470.2 L430.3 470.1 L432.3 470.0 L434.2 469.9 L436.2 469.7 L438.2 469.5 L440.1 469.3 L442.1 469.1 L444.0 468.8 L446.0 468.5 L448.0 468.2 L449.9 467.9 L451.9 467.6 L453.8 467.2 L455.8 466.8 L457.8 466.4 L459.7 465.9 L461.7 465.5 L463.6 465.0 L465.6 464.5 L467.5 463.9 L469.5 463.4 L471.5 462.8 L473.4 462.2 L475.4 461.6 L477.3 461.0 L479.3 460.3 L481.2 459.7 L483.2 459.0 L485.2 458.3 L487.1 457.6 L489.1 456.9 L491.0 456.1 L493.0 455.3 L495.0 454.6 L496.9 453.8 L498.9 453.0 L500.8 452.2 L502.8 451.3 L504.8 450.5 L506.7 449.6 L508.7 448.8 L510.6 447.9 L512.6 447.0 L514.5 446.1 L516.5 445.2 L518.5 444.3 L520.4 443.4 L522.4 442.5 L524.3 441.6 L526.3 440.6 L528.2 439.7 L530.2 438.7 L532.2 437.8 L534.1 436.8 L536.1 435.9 L538.0 435.0 L540.0 434.0"/>
+  <path class="s2" d="M70.0 470.3 L72.0 470.3 L73.9 470.3 L75.9 470.2 L77.8 470.1 L79.8 470.0 L81.8 469.9 L83.7 469.7 L85.7 469.5 L87.6 469.3 L89.6 469.1 L91.5 468.8 L93.5 468.5 L95.5 468.2 L97.4 467.9 L99.4 467.6 L101.3 467.2 L103.3 466.8 L105.2 466.4 L107.2 465.9 L109.2 465.5 L111.1 465.0 L113.1 464.5 L115.0 463.9 L117.0 463.4 L119.0 462.8 L120.9 462.2 L122.9 461.6 L124.8 461.0 L126.8 460.3 L128.8 459.7 L130.7 459.0 L132.7 458.3 L134.6 457.6 L136.6 456.9 L138.5 456.1 L140.5 455.3 L142.5 454.6 L144.4 453.8 L146.4 453.0 L148.3 452.2 L150.3 451.3 L152.2 450.5 L154.2 449.6 L156.2 448.8 L158.1 447.9 L160.1 447.0 L162.0 446.1 L164.0 445.2 L166.0 444.3 L167.9 443.4 L169.9 442.5 L171.8 441.6 L173.8 440.6 L175.8 439.7 L177.7 438.7 L179.7 437.8 L181.6 436.8 L183.6 435.9 L185.5 435.0 L187.5 434.0 L189.5 433.0 L191.4 432.1 L193.4 431.2 L195.3 430.2 L197.3 429.3 L199.2 428.3 L201.2 427.4 L203.2 426.4 L205.1 425.5 L207.1 424.6 L209.0 423.7 L211.0 422.8 L213.0 421.9 L214.9 421.0 L216.9 420.1 L218.8 419.2 L220.8 418.4 L222.8 417.5 L224.7 416.7 L226.7 415.8 L228.6 415.0 L230.6 414.2 L232.5 413.4 L234.5 412.7 L236.5 411.9 L238.4 411.1 L240.4 410.4 L242.3 409.7 L244.3 409.0 L246.2 408.3 L248.2 407.7 L250.2 407.0 L252.1 406.4 L254.1 405.8 L256.0 405.2 L258.0 404.6 L260.0 404.1 L261.9 403.5 L263.9 403.0 L265.8 402.5 L267.8 402.1 L269.8 401.6 L271.7 401.2 L273.7 400.8 L275.6 400.4 L277.6 400.1 L279.5 399.8 L281.5 399.5 L283.5 399.2 L285.4 398.9 L287.4 398.7 L289.3 398.5 L291.3 398.3 L293.2 398.1 L295.2 398.0 L297.2 397.9 L299.1 397.8 L301.1 397.7 L303.0 397.7 L305.0 397.7 L307.0 397.7 L308.9 397.7 L310.9 397.8 L312.8 397.9 L314.8 398.0 L316.8 398.1 L318.7 398.3 L320.7 398.5 L322.6 398.7 L324.6 398.9 L326.5 399.2 L328.5 399.5 L330.5 399.8 L332.4 400.1 L334.4 400.4 L336.3 400.8 L338.3 401.2 L340.3 401.6 L342.2 402.1 L344.2 402.5 L346.1 403.0 L348.1 403.5 L350.0 404.1 L352.0 404.6 L354.0 405.2 L355.9 405.8 L357.9 406.4 L359.8 407.0 L361.8 407.7 L363.8 408.3 L365.7 409.0 L367.7 409.7 L369.6 410.4 L371.6 411.1 L373.5 411.9 L375.5 412.7 L377.5 413.4 L379.4 414.2 L381.4 415.0 L383.3 415.8 L385.3 416.7 L387.2 417.5 L389.2 418.4 L391.2 419.2 L393.1 420.1 L395.1 421.0 L397.0 421.9 L399.0 422.8 L401.0 423.7 L402.9 424.6 L404.9 425.5 L406.8 426.4 L408.8 427.4 L410.8 428.3 L412.7 429.3 L414.7 430.2 L416.6 431.2 L418.6 432.1 L420.5 433.0 L422.5 434.0 L424.5 435.0 L426.4 435.9 L428.4 436.8 L430.3 437.8 L432.3 438.7 L434.2 439.7 L436.2 440.6 L438.2 441.6 L440.1 442.5 L442.1 443.4 L444.0 444.3 L446.0 445.2 L448.0 446.1 L449.9 447.0 L451.9 447.9 L453.8 448.8 L455.8 449.6 L457.8 450.5 L459.7 451.3 L461.7 452.2 L463.6 453.0 L465.6 453.8 L467.5 454.6 L469.5 455.3 L471.5 456.1 L473.4 456.9 L475.4 457.6 L477.3 458.3 L479.3 459.0 L481.2 459.7 L483.2 460.3 L485.2 461.0 L487.1 461.6 L489.1 462.2 L491.0 462.8 L493.0 463.4 L495.0 463.9 L496.9 464.5 L498.9 465.0 L500.8 465.5 L502.8 465.9 L504.8 466.4 L506.7 466.8 L508.7 467.2 L510.6 467.6 L512.6 467.9 L514.5 468.2 L516.5 468.5 L518.5 468.8 L520.4 469.1 L522.4 469.3 L524.3 469.5 L526.3 469.7 L528.2 469.9 L530.2 470.0 L532.2 470.1 L534.1 470.2 L536.1 470.3 L538.0 470.3 L540.0 470.3"/>
+  <path class="s3" d="M70.0 485.1 L72.0 485.1 L73.9 485.1 L75.9 485.1 L77.8 485.1 L79.8 485.1 L81.8 485.1 L83.7 485.1 L85.7 485.1 L87.6 485.1 L89.6 485.1 L91.5 485.1 L93.5 485.1 L95.5 485.1 L97.4 485.1 L99.4 485.1 L101.3 485.1 L103.3 485.1 L105.2 485.1 L107.2 485.1 L109.2 485.1 L111.1 485.1 L113.1 485.1 L115.0 485.1 L117.0 485.1 L119.0 485.1 L120.9 485.1 L122.9 485.1 L124.8 485.1 L126.8 485.1 L128.8 485.1 L130.7 485.1 L132.7 485.1 L134.6 485.1 L136.6 485.1 L138.5 485.1 L140.5 485.1 L142.5 485.1 L144.4 485.1 L146.4 485.1 L148.3 485.1 L150.3 485.1 L152.2 485.1 L154.2 485.1 L156.2 485.1 L158.1 485.1 L160.1 485.1 L162.0 485.1 L164.0 485.1 L166.0 485.1 L167.9 485.1 L169.9 485.1 L171.8 485.1 L173.8 485.1 L175.8 485.1 L177.7 485.1 L179.7 485.1 L181.6 485.1 L183.6 485.1 L185.5 485.1 L187.5 485.1 L189.5 485.1 L191.4 485.1 L193.4 485.1 L195.3 485.1 L197.3 485.1 L199.2 485.1 L201.2 485.1 L203.2 485.1 L205.1 485.1 L207.1 485.1 L209.0 485.1 L211.0 485.1 L213.0 485.1 L214.9 485.1 L216.9 485.1 L218.8 485.1 L220.8 485.1 L222.8 485.1 L224.7 485.1 L226.7 485.1 L228.6 485.1 L230.6 485.1 L232.5 485.1 L234.5 485.1 L236.5 485.1 L238.4 485.1 L240.4 485.1 L242.3 485.1 L244.3 485.1 L246.2 485.1 L248.2 485.1 L250.2 485.1 L252.1 485.1 L254.1 485.1 L256.0 485.1 L258.0 485.1 L260.0 485.1 L261.9 485.1 L263.9 485.1 L265.8 485.1 L267.8 485.1 L269.8 485.1 L271.7 485.1 L273.7 485.1 L275.6 485.1 L277.6 485.1 L279.5 485.1 L281.5 485.1 L283.5 485.1 L285.4 485.1 L287.4 485.1 L289.3 485.1 L291.3 485.1 L293.2 485.1 L295.2 485.1 L297.2 485.1 L299.1 485.1 L301.1 485.1 L303.0 485.1 L305.0 485.1 L307.0 485.1 L308.9 485.1 L310.9 485.1 L312.8 485.1 L314.8 485.1 L316.8 485.1 L318.7 485.1 L320.7 485.1 L322.6 485.1 L324.6 485.1 L326.5 485.1 L328.5 485.1 L330.5 485.1 L332.4 485.1 L334.4 485.1 L336.3 485.1 L338.3 485.1 L340.3 485.1 L342.2 485.1 L344.2 485.1 L346.1 485.1 L348.1 485.1 L350.0 485.1 L352.0 485.1 L354.0 485.1 L355.9 485.1 L357.9 485.1 L359.8 485.1 L361.8 485.1 L363.8 485.1 L365.7 485.1 L367.7 485.1 L369.6 485.1 L371.6 485.1 L373.5 485.1 L375.5 485.1 L377.5 485.1 L379.4 485.1 L381.4 485.1 L383.3 485.1 L385.3 485.1 L387.2 485.1 L389.2 485.1 L391.2 485.1 L393.1 485.1 L395.1 485.1 L397.0 485.1 L399.0 485.1 L401.0 485.1 L402.9 485.1 L404.9 485.1 L406.8 485.1 L408.8 485.1 L410.8 485.1 L412.7 485.1 L414.7 485.1 L416.6 485.1 L418.6 485.1 L420.5 485.1 L422.5 485.1 L424.5 485.1 L426.4 485.1 L428.4 485.1 L430.3 485.1 L432.3 485.1 L434.2 485.1 L436.2 485.1 L438.2 485.1 L440.1 485.1 L442.1 485.1 L444.0 485.1 L446.0 485.1 L448.0 485.1 L449.9 485.1 L451.9 485.1 L453.8 485.1 L455.8 485.1 L457.8 485.1 L459.7 485.1 L461.7 485.1 L463.6 485.1 L465.6 485.1 L467.5 485.1 L469.5 485.1 L471.5 485.1 L473.4 485.1 L475.4 485.1 L477.3 485.1 L479.3 485.1 L481.2 485.1 L483.2 485.1 L485.2 485.1 L487.1 485.1 L489.1 485.1 L491.0 485.1 L493.0 485.1 L495.0 485.1 L496.9 485.1 L498.9 485.1 L500.8 485.1 L502.8 485.1 L504.8 485.1 L506.7 485.1 L508.7 485.1 L510.6 485.1 L512.6 485.1 L514.5 485.1 L516.5 485.1 L518.5 485.1 L520.4 485.1 L522.4 485.1 L524.3 485.1 L526.3 485.1 L528.2 485.1 L530.2 485.1 L532.2 485.1 L534.1 485.1 L536.1 485.1 L538.0 485.1 L540.0 485.1"/>
+  <path class="s1" d="M566 392 h22"/>
+  <text class="sub" x="594.0" y="396.0" text-anchor="start">east: a sine of 193 µs</text>
+  <path class="s2" d="M566 416 h22"/>
+  <text class="sub" x="594.0" y="420.0" text-anchor="start">radial: the same sine, 6 h later</text>
+  <path class="s3" d="M566 440 h22"/>
+  <text class="sub" x="594.0" y="444.0" text-anchor="start">polar: a constant, −272 µs</text>
+  <text class="sub" x="566.0" y="472.0" text-anchor="start">A constant looks like a clock offset.</text>
+  <text class="ttl" x="10.0" y="566.0" text-anchor="start">c · the third dimension: the component along the axis</text>
+  <path class="thin" d="M280 822 A220 220 0 0 0 60 602"/>
+  <path class="axis" d="M60 828 V588"/>
+  <text class="sub" x="66.0" y="596.0" text-anchor="start">the Earth’s axis</text>
+  <path class="axis" d="M54 822 H294"/>
+  <text class="sub" x="294.0" y="838.0" text-anchor="end">equator</text>
+  <path class="dash" d="M60 648.6 H189.4"/>
+  <text class="sub" x="127.7" y="663.6" text-anchor="middle">ρ ≈ 3920 km</text>
+  <text class="sub" x="127.7" y="677.6" text-anchor="middle">from the axis</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M195.4 648.6 h46"/>
+  <text class="sub" x="247.4" y="652.6" text-anchor="start">radial</text>
+  <path class="curve" marker-end="url(#ar-nl)" d="M195.4 648.6 v-46"/>
+  <text class="sub" x="201.4" y="598.6" text-anchor="start">polar</text>
+  <path class="line" marker-end="url(#ar-nl)" d="M195.4 648.6 L159.2 620.3"/>
+  <text class="sub" x="155.2" y="608.3" text-anchor="end">north</text>
+  <circle class="dot" cx="195.4" cy="648.6" r="5"/>
+  <text class="sub" x="257.4" y="618.6" text-anchor="start">the site, 52° N</text>
+  <text class="sub" x="257.4" y="632.6" text-anchor="start">(east: out of the page)</text>
+  <rect class="box proc" x="400" y="584" width="210" height="56" rx="7"/>
+  <text class="ttl" x="505.0" y="606" text-anchor="middle">the daily sine</text>
+  <text class="sub" x="505.0" y="622" text-anchor="middle">gives east and radial</text>
+  <rect class="box rx" x="640" y="584" width="210" height="56" rx="7"/>
+  <text class="ttl" x="745.0" y="606" text-anchor="middle">the constant of each pulsar</text>
+  <text class="sub" x="745.0" y="622" text-anchor="middle">polar offset + clock + pulsar phase</text>
+  <rect class="box proc" x="400" y="670" width="210" height="72" rx="7"/>
+  <text class="ttl" x="505.0" y="692" text-anchor="middle">a calibrated start</text>
+  <text class="sub" x="505.0" y="708" text-anchor="middle">position and time known once:</text>
+  <text class="sub" x="505.0" y="724" text-anchor="middle">the constant is known</text>
+  <rect class="box proc" x="640" y="670" width="210" height="72" rx="7"/>
+  <text class="ttl" x="745.0" y="692" text-anchor="middle">a site on the surface</text>
+  <text class="sub" x="745.0" y="708" text-anchor="middle">ρ fixes the latitude: 1 km north</text>
+  <text class="sub" x="745.0" y="724" text-anchor="middle">is 0.79 km closer to the axis</text>
+  <rect class="box val" x="520" y="772" width="210" height="40" rx="7"/>
+  <text class="ttl" x="625.0" y="794" text-anchor="middle">east, north and up</text>
+  <path class="line" marker-end="url(#ar-nl)" d="M745 640 V668"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M700 640 L560 668"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M505 640 V668"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M560 640 L700 668"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M505 742 L585 770"/>
+  <path class="line" marker-end="url(#ar-nl)" d="M745 742 L665 770"/>
+  <text class="sub" x="505.0" y="762.0" text-anchor="end">built</text>
+  <text class="sub" x="752.0" y="762.0" text-anchor="start">not built</text>
+</svg>
+<figcaption><b>Figure 10.1.</b> From a residual to a position. (a) The pulse fronts and two sites in a plane: only the part of the offset
+along the line of sight changes the arrival time. (b) The site at four hour angles, seen from above the north pole, with the same offset to
+the east, and the residual of each of the three components over a day (100 km, B0329+54). (c) The site's directions in a section through
+the Earth's axis, and the two ways to separate the component along the axis from the constant.</figcaption>
+</figure>
 <p>The first goal is a site 100 km from where the observer thinks it is, found from B0329+54 alone. A site offset changes each TOA by the
 offset projected onto the pulsar direction, and that direction turns once per sidereal day in the Earth-fixed frame. The two equatorial
-components of the offset therefore show up as a daily sine: 193 µs for 100 km east (Figure 10.1). The component along the Earth's axis
+components of the offset therefore show up as a daily sine: 193 µs for 100 km east (Figure 10.2). The component along the Earth's axis
 gives a constant that cannot be told apart from the clock offset, so it goes into the clock.</p>
 <p>A sine can only be fitted if it is sampled at several hour angles, and the array's panel is fixed
 (<a href="scenario.html#hardware">scenario, Section R1.1</a>). B0329+54 drifts through a beam once a day and gives one TOA per pass: an
@@ -308,7 +456,7 @@ results of Section 10.4 are a dated record at the design points before that date
   <circle class="s1f" cx="80" cy="326" r="4"/><text class="sub" x="90" y="330">measured residuals, ±1σ</text>
   <path class="s2" d="M290 326 h20"/><text class="sub" x="316" y="330">the signal of a site 100 km east: a daily sine of 193 µs</text>
 </svg>
-<figcaption><b>Figure 10.1.</b> The navigation signal in the simulated data. Left: one day of B0329+54's TOAs for a site 100 km east of the assumed one
+<figcaption><b>Figure 10.2.</b> The navigation signal in the simulated data. Left: one day of B0329+54's TOAs for a site 100 km east of the assumed one
 (grey: the pulsar below 20°). Each TOA's error bar, about 711 µs, is four times the signal, a daily sine of 193 µs. Right: all 2634 TOAs of
 30 days averaged in 2-hour bins of hour angle, where the sine stands out. Data: the 30-day run of <code>runScenario</code> with
 <code>motion.on</code> at the array's design point, the pulsar followed through its pass: the what-if of a tracking mount (Claude's run, 23 Nov 2026); the constant offset
@@ -382,7 +530,7 @@ needs 11.5 hours, spread over two passes a day apart. The TOA's residual is ther
 value at one time. For short TOAs the difference is small; for long ones it is not. The daily
 position signal averaged over 10 hours is only 0.74 of its value at the middle of that time. Over two passes a day apart at the same hour
 angle it keeps its full size, but the middle of that time span lies near the opposite hour angle, where the signal has the opposite sign
-(Figure 10.2, drawn for TOAs of 10 hours and of 5 + 5 hours).</p>
+(Figure 10.3, drawn for TOAs of 10 hours and of 5 + 5 hours).</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 340" role="img" aria-label="The daily position signal of B0329+54 for a site 100 km east, with the time spans that two TOAs average over, and the value one time per TOA would give">
   <text class="ttl" x="70" y="22">One pass: 10 hours of data</text>
@@ -471,7 +619,7 @@ angle it keeps its full size, but the middle of that time span lies near the opp
   <circle class="s2f" cx="440" cy="326" r="5"/><text class="sub" x="452" y="330">the model at one time per TOA</text>
   <path class="thin" d="M670 326 h20"/><text class="sub" x="696" y="330">the daily signal</text>
 </svg>
-<figcaption><b>Figure 10.2.</b> Why a TOA's row must be averaged. Grey: the residual a site 100 km east gives B0329+54, a daily sine of 193 µs against hour
+<figcaption><b>Figure 10.3.</b> Why a TOA's row must be averaged. Grey: the residual a site 100 km east gives B0329+54, a daily sine of 193 µs against hour
 angle (grey bands: the pulsar below 20°). Left: a TOA from 10 hours of one pass measures the average over its data, 123 µs; the model at
 the data's mean hour angle says 167 µs, so the fit sees the offset 0.74 times too small. Right: a TOA from 5 hours on each of two days at
 the same hour angle measures +180 µs, but the middle of its span lies at the opposite hour angle, where the model says -193 µs. With
@@ -607,7 +755,7 @@ of 12.5 km, against a stated 12.0 km. So the error bars are right. The mean of t
   <path class="s1" d="M90 340 h20"/><text class="sub" x="116" y="344">the fit to the first N days, ±1σ</text>
   <path class="s2" d="M350 340 h20" style="stroke-dasharray:6 4"/><text class="sub" x="376" y="344">the true offset, 100 km east</text>
 </svg>
-<figcaption><b>Figure 10.3.</b> The east component of the site offset fitted to the first <var>N</var> days of B0329+54's simulated TOAs (the array's design point,
+<figcaption><b>Figure 10.4.</b> The east component of the site offset fitted to the first <var>N</var> days of B0329+54's simulated TOAs (the array's design point,
 the pulsar followed through its pass, the what-if of a tracking mount; perfect clock; truth 100 km east). The error shrinks as 1/√<var>N</var>: ±9.3 km after 30 days and
 ±5.1 km after 100 (<code>navFit</code> itself, with its outlier model: 91.2 ± 5.1 km after 100 days). After 30 days this noise draw sits
 low, at 75 km; the later days pull it back. Data: <code>runScenario</code>'s 100-day motion run (Claude's run, 23 Nov 2026), fitted with
@@ -689,7 +837,7 @@ never above 20° from 52° N. The predicted 1σ errors:</p>
 barely gains from the extra pulsars: 7–8 % in east and 22 % in radial with all three, because B0329+54's TOAs dominate. The daily clock
 tracking does not gain either (254 µs against 246 µs one day ahead): the extra pulsars are too weak to follow the clock from day to day,
 so a millisecond pulsar needs a better oscillator.</p>
-<p>The real gain is the polar component with a real clock (Figure 10.4). With B0329+54 alone the crystal's slow wander mimics the
+<p>The real gain is the polar component with a real clock (Figure 10.5). With B0329+54 alone the crystal's slow wander mimics the
 constant that carries the polar component, and its error grows from 5.4 km to 28 km in 30 days, and stays at 28 km after 100. The clock
 is common to all pulsars, but the polar term projects differently onto each (sin δ is 0.82, 0.14, −0.06 and 0.19), so extra pulsars
 separate them again: 19 km with B0950+08 after 30 days and 12 km after 100; 14 km and 8 km with all three. B0950+08 brings most of it.
@@ -732,7 +880,7 @@ B0329+54 carries the position.</p>
   <rect class="s1f" x="570" y="36" width="14" height="12" rx="3"/><text class="sub" x="590" y="46">30 days</text>
   <rect class="s2f" x="660" y="36" width="14" height="12" rx="3"/><text class="sub" x="680" y="46">100 days</text>
 </svg>
-<figcaption><b>Figure 10.4.</b> The error of the polar component (along the Earth's axis), with a calibrated start and the crystal clock, from 52° N at
+<figcaption><b>Figure 10.5.</b> The error of the polar component (along the Earth's axis), with a calibrated start and the crystal clock, from 52° N at
 the array's design point, with every pulsar followed whenever it is up (part of the what-if of a tracking mount). B0329+54 alone cannot tell the polar offset from the clock's wander,
 and more days do not help (28 km after 30 and after 100 days). Pulsars at other declinations separate the two: B0950+08 brings it to 12 km
 in 100 days, all three extra pulsars to 8 km. With a perfect clock B0329+54 alone already reaches 3 km. Numbers: the planning study
@@ -827,7 +975,7 @@ in Jasper's run.</p></details>
 <p>A simulated ship sails for 14 days from 50° N, 5° W at 5 knots and knows its track only from dead reckoning. An unknown current pushes it
 off that track: after 14 days by 640 km (the median of eight ships). It follows B0329+54 and B0950+08 in two beams, and its SDR clock drifts.
 Each evening it runs <code>navFilter</code> on all its TOAs so far and folds the next day with the corrected track and clock
-(<a href="scripts.html#ship"><code>runShip</code></a>; Figure 10.5).</p>
+(<a href="scripts.html#ship"><code>runShip</code></a>; Figure 10.6).</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 330" role="img" aria-label="One ship over 14 days: the true drift off its dead-reckoning track, east and north, against the navigation filter's estimate">
   <path class="axis" d="M70 260 H400"/>
@@ -906,12 +1054,12 @@ Each evening it runs <code>navFilter</code> on all its TOAs so far and folds the
   <path class="s2" d="M70 316 h20"/><text class="sub" x="96" y="320">truth</text>
   <path class="s1" d="M160 316 h20"/><text class="sub" x="186" y="320">the filter, smoothed over all TOAs, ±1σ</text>
 </svg>
-<figcaption><b>Figure 10.5.</b> One simulated ship (<code>runShip</code>, seed 7, self-calibrated start): over 14 days an unknown current pushes it 468 km off
+<figcaption><b>Figure 10.6.</b> One simulated ship (<code>runShip</code>, seed 7, self-calibrated start): over 14 days an unknown current pushes it 468 km off
 its dead-reckoning track. B0329+54 and B0950+08 alone, with a drifting SDR clock, keep the smoothed track within its error band. The band
 widens towards the end, where no later TOAs help. Run of 22 Oct 2026 at the nominal design point of the receiver planned then (0.61 m²).</figcaption>
 </figure>
 <p>Over eight ships with different currents, clocks and noise, the smoothed track stays within about 70 km rms of the truth with a calibrated
-start, against 380 km for dead reckoning; a self-calibrated start gives about 100 km (Figure 10.6).</p>
+start, against 380 km for dead reckoning; a self-calibrated start gives about 100 km (Figure 10.7).</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 358" role="img" aria-label="Track errors of eight simulated ships: dead reckoning against the navigation filter with a self-calibrated and a calibrated start">
   <path class="grid" d="M189.4 40 V280"/><text class="sub" x="189.4" y="298" text-anchor="middle">10</text>
@@ -964,7 +1112,7 @@ start, against 380 km for dead reckoning; a self-calibrated start gives about 10
   <circle class="s1f" cx="350" cy="338" r="6"/><text class="sub" x="362" y="342">filter, self-calibrated (102 km)</text>
   <circle class="s2f" cx="560" cy="338" r="6"/><text class="sub" x="572" y="342">filter, calibrated start (73 km)</text>
 </svg>
-<figcaption><b>Figure 10.6.</b> Eight ships with different currents, clocks and noise (<code>runShip</code>, seeds 1–8, 14 days): the rms distance of the
+<figcaption><b>Figure 10.7.</b> Eight ships with different currents, clocks and noise (<code>runShip</code>, seeds 1–8, 14 days): the rms distance of the
 track from the truth for dead reckoning alone, and for the smoothed filter with a self-calibrated and with a calibrated start. Medians 379,
 102 and 73 km. Runs of 22 Oct 2026 at the nominal design point of the receiver planned then (0.61 m²).</figcaption>
 </figure>

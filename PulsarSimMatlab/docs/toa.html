@@ -302,11 +302,32 @@ weighted sum of the data with weights \(g_j = c_0\, \tilde s(\phi_j - \hat\tau)\
 \(\sigma_b^2 = g^{\mathsf T}\, \mathrm{Cov}\; g \,/\, (\sum_k |S_k|^2)^2\) (<code>varC0</code>, <code>bErr</code>), where \(\sigma_b\) is
 the error of the amplitude \(b\). The SNR of a TOA is \(\hat b/\sigma_b\).</p>
 <p>Eq. (8.11) still needs <b>the noise covariance Cov</b>, which comes from one of two noise models. In <b><code>'radiometer'</code></b> (default), each time bin has
-variance <var>m</var>²/(<var>B</var><sub>noise</sub>·Δ<var>t</var>), where <var>m</var> = <var>a</var> + <var>b</var>·<var>s</var> is the
-<b>fitted</b> model, so the pulsar's own contribution, self-noise, is included. Each phase bin then has variance
-σ<sub>tb</sub>²·<code>weight2</code>/<code>weight</code>², and its covariance with the neighbours comes from <code>weightX</code>
-(<a href="fold.html#weights">fold</a>). In <b><code>'offpulse'</code></b>, the variance and the lag covariances are measured from the
-off-pulse residuals.</p>
+variance σ<sub>tb</sub>² = <var>m</var>²/(<var>B</var><sub>noise</sub>·Δ<var>t</var>), where <var>m</var> = <var>a</var> + <var>b</var>·<var>s</var> is the
+<b>fitted</b> model, so the pulsar's own contribution, self-noise, is included. In <b><code>'offpulse'</code></b>, the variance and the
+lag covariances are measured from the off-pulse residuals.</p>
+<p>The radiometer model has to carry the time-bin variance through the fold. The fold splits every time bin between its two nearest
+phase bins (linear assignment, <a href="fold.html#weights">fold</a>), so a profile bin is the weighted mean
+\(p_j = \sum_k a_{kj}\, x_k / W_j\). Two neighbouring phase bins therefore contain the same time bins, and share their noise. For
+independent time bins:</p>
+<div class="eq"><span class="label">(8.12)</span>\[ \begin{gathered} \mathrm{Cov}_{j,j} = \sigma_j^2\, \frac{W_{2,j}}{W_j^2}, \qquad \mathrm{Cov}_{j,\,j+1} = \sigma_j\, \sigma_{j+1}\, \frac{W_{X,j}}{W_j\, W_{j+1}} \\ W_j = \sum_k a_{kj}, \qquad W_{2,j} = \sum_k a_{kj}^2, \qquad W_{X,j} = \sum_k a_{kj}\, a_{k,\,j+1} \end{gathered} \]</div>
+<dl class="where">
+<dt>\(x_k\)</dt><dd>power in time bin \(k\)</dd>
+<dt>\(a_{kj}\)</dt><dd>the fraction of time bin \(k\) that the fold assigns to phase bin \(j\): \(1 - f\) and \(f\) for the two nearest bins, zero for all others</dd>
+<dt>\(W_j\), \(W_{2,j}\), \(W_{X,j}\)</dt><dd>the fold's <code>weight</code>, <code>weight2</code> and <code>weightX</code></dd>
+<dt>\(\sigma_j\)</dt><dd>σ<sub>tb</sub> at phase bin \(j\), \(m_j/\sqrt{B_\mathrm{noise}\,\Delta t}\)</dd>
+</dl>
+<p>The first entry is the variance of a weighted mean, the second the noise of the time bins that the two phase bins have in common.
+Correlated time bins, as in a narrow channel, add further lags in the same way (<a href="fold.html#noisecoeffs">fold</a>).</p>
+<p>With \(n\) time bins per phase bin, spread evenly, the three weights are \(n\), \(2n/3\) and \(n/6\). A phase bin then has variance
+\(\tfrac{2}{3}\sigma^2/n\), less than the \(\sigma^2/n\) of a plain mean of \(n\) time bins, and a correlation of ¼ with its neighbour.
+So linear assignment smooths the noise, but does not remove it. The two fractions of a time bin add to one, so
+\((1-f)^2 + f^2 + 2f(1-f) = 1\). Summed over all time bins, this is \(\sum_j (W_{2,j} + 2\,W_{X,j}) = \sum_j W_j\): the third that the
+variances lost is in the covariances. Eq. (8.9) shows what that means for a TOA. For a pulse much wider than a phase bin,
+\(d_{j+1} \approx d_j\), and for a constant \(\sigma\):</p>
+<div class="eq">\[ d^{\mathsf T}\, \mathrm{Cov}\; d \;\approx\; \frac{\sigma^2}{n} \sum_j d_j^2 \left( \tfrac{2}{3} + 2 \cdot \tfrac{1}{6} \right) = \frac{\sigma^2}{n} \sum_j d_j^2 \]</div>
+<p>This is the value for independent phase bins of variance \(\sigma^2/n\). The error bar therefore does not depend on how the fold
+assigns its time bins, as it should not. With <code>weight2</code> alone the bracket is ⅔, and the error bar is
+\(\sqrt{2/3} = 0.82\) of the true one: the 18 % of step two. That is why the fold keeps <code>weightX</code>.</p>
 <p>The radiometer model takes <var>m</var> from the fit, not from the truth, because of the ground-truth rule: the observer does not know
 the true noise level. The bandwidth follows the same rule: <code>main.m</code> passes <code>Bnoise</code> = the noise bandwidth of the observer's <em>own</em> dedispersion taper: 391.6 MHz, or
 3.0596 MHz per channel. It does not use the value for both simulated tapers together (389.6 MHz), because only the simulator knows that
@@ -320,7 +341,7 @@ and the χ² flag. In an early radar test (full band, no excision) the fit locke
 
 <h2 id="chi2">8.4 The χ² quality flag</h2>
 <p>The error bar of Eq. (8.11) is only honest if the profile is the template plus noise. The fit therefore tests that, on the pulse:</p>
-<div class="eq"><span class="label">(8.12)</span>\[ \chi^2_\mathrm{red} = \frac{1}{n - 3} \sum_{j\,\in\,\text{on-pulse}} \frac{(p_j - m_j)^2}{v_j} \]</div>
+<div class="eq"><span class="label">(8.13)</span>\[ \chi^2_\mathrm{red} = \frac{1}{n - 3} \sum_{j\,\in\,\text{on-pulse}} \frac{(p_j - m_j)^2}{v_j} \]</div>
 <dl class="where">
 <dt>\(p_j\)</dt><dd>profile value in phase bin \(j\)</dd>
 <dt>\(m_j\)</dt><dd>the fitted model \(a + b\,s(\phi_j - \hat\tau)\) in that bin</dd>
@@ -419,7 +440,7 @@ That is why optimal weighting exists.</p>
 <h2 id="optimal">8.6 Optimal weighting, the default in <code>main.m</code></h2>
 <p>Optimal weighting keeps the channels apart. <code>'Weighting','optimal'</code> fits all of them at once with one shift and one
 amplitude:</p>
-<div class="eq"><span class="label">(8.13)</span>\[ \mathrm{prof}_{cj} = a_c + b\, s_c\, T(\phi_j - \tau) + \text{noise} \]</div>
+<div class="eq"><span class="label">(8.14)</span>\[ \mathrm{prof}_{cj} = a_c + b\, s_c\, T(\phi_j - \tau) + \text{noise} \]</div>
 <dl class="where">
 <dt>\(\mathrm{prof}_{cj}\)</dt><dd>folded profile of channel \(c\) in phase bin \(j\)</dd>
 <dt>\(a_c\)</dt><dd>a baseline per channel</dd>
@@ -432,14 +453,14 @@ amplitude:</p>
 <p>The amplitude is shared on purpose: at the design point's levels (−38 to −44 dB) each channel's pulse has an SNR below 1 per
 sub-int, and one free amplitude per channel would fit noise. One amplitude with a known spectral shape uses all channels' information for the one thing that matters, the shift. The optimisation
 problem is that of Eq. (8.3) with two changes: every channel has its own baseline, and every bin counts by how noisy it is:</p>
-<div class="eq"><span class="label">(8.14)</span>\[ \begin{gathered} \min_{a_c,\,b,\,\tau}\; \sum_c \sum_j w_{cj} \big[\, \mathrm{prof}_{cj} - a_c - b\, s_c\, T(\phi_j - \tau) \,\big]^2 \\ w_{cj} = \frac{1}{\operatorname{var}(\mathrm{prof}_{cj})} \end{gathered} \]</div>
+<div class="eq"><span class="label">(8.15)</span>\[ \begin{gathered} \min_{a_c,\,b,\,\tau}\; \sum_c \sum_j w_{cj} \big[\, \mathrm{prof}_{cj} - a_c - b\, s_c\, T(\phi_j - \tau) \,\big]^2 \\ w_{cj} = \frac{1}{\operatorname{var}(\mathrm{prof}_{cj})} \end{gathered} \]</div>
 <p>The variance comes from the radiometer model with the current fit, or from per-channel off-pulse residuals, so the weights depend on the
-answer. The fit therefore holds the weights fixed, solves Eq. (8.14), recomputes the weights and repeats until it converges
+answer. The fit therefore holds the weights fixed, solves Eq. (8.15), recomputes the weights and repeats until it converges
 (|Δτ| &lt; 10⁻¹²), at most <code>MaxIterations</code> = 10 times. Whether it converged is kept in <code>toa.converged</code>; a sub-int
 that did not converge keeps its TOA, and the summary counts it.</p>
 <p>With the weights fixed, the problem reduces along the same route as FFTFIT. For a fixed τ, <var>a</var><sub>c</sub> and <var>b</var>
 follow by weighted least squares. Putting them back again leaves a function of τ alone:</p>
-<div class="eq"><span class="label">(8.15)</span>\[ \hat b(\tau) = \frac{N(\tau)}{D_n(\tau)}, \qquad \chi^2_\mathrm{min}(\tau) = \text{const} - \frac{N(\tau)^2}{D_n(\tau)} \]</div>
+<div class="eq"><span class="label">(8.16)</span>\[ \hat b(\tau) = \frac{N(\tau)}{D_n(\tau)}, \qquad \chi^2_\mathrm{min}(\tau) = \text{const} - \frac{N(\tau)^2}{D_n(\tau)} \]</div>
 <dl class="where">
 <dt>\(N(\tau)\)</dt><dd>\(\sum_c s_c \sum_j w_{cj}\,(\mathrm{prof}_{cj} - \bar p_c)\, T(\phi_j - \tau)\), the weighted cross-correlation; here \(N\) is not the number of phase bins</dd>
 <dt>\(D_n(\tau)\)</dt><dd>\(\sum_c s_c^2 \sum_j w_{cj}\, \big[T(\phi_j - \tau) - \bar T_c(\tau)\big]^2\), how much of the pulse shape the weighted bins can see</dd>
@@ -449,7 +470,7 @@ follow by weighted least squares. Putting them back again leaves a function of �
 <p>So τ maximizes <var>N</var>(τ)/√<var>D</var><sub>n</sub>(τ), the weighted matched filter: FFT correlations on the upsampled grid, a
 bounded search (<code>fminbnd</code>), then Newton on the analytic slope (a value-only search stops at ~10⁻¹⁰ turns). The link back to
 FFTFIT is exact. With one channel and equal weights, <var>N</var>(τ) is proportional to <var>C</var>(τ) and <var>D</var><sub>n</sub> no
-longer depends on τ, so Eq. (8.15) becomes Eq. (8.6). With unequal weights the denominator has to stay, because a blank changes how much of
+longer depends on τ, so Eq. (8.16) becomes Eq. (8.6). With unequal weights the denominator has to stay, because a blank changes how much of
 the pulse the fit can see at each shift.</p>
 <p>The error bars come from a sandwich estimator <a class="cite" href="references.html#ref-white1980">[40]</a><a class="cite" href="references.html#ref-huber1967">[59]</a>, \(\mathrm{Cov} = A^{-1}BA^{-1}\), \(A = J^\mathsf{T}WJ\), \(B = J^\mathsf{T}W\Sigma WJ\): \(J\) the derivatives of the
 model with respect to the fit parameters, \(W\) the fit weights (diagonal), \(\Sigma\) the full noise covariance of every channel (all lags).
@@ -460,6 +481,38 @@ plain <var>A</var>⁻¹ would only be right if they were.</p>
 <code>chanBaseline</code>. <code>amp</code> = <var>b</var>·Σ<var>s</var><sub>c</sub> (the summed pulse), <code>baseline</code> = Σ<var>a</var><sub>c</sub>.</p>
 <p>These weights have a side benefit, seen in the RFI tests: weighting by 1/level² is a built-in notch for narrowband RFI (Figure 8.4). A carrier that cut
 the full-band SNR to 74 leaves the channel path at 92.</p>
+<h3 id="weightflow">Where the weight of a bin comes from</h3>
+<p>The weight in Eq. (8.15) is one over a variance, and that variance is the product of three factors with three different origins
+(Figure 8.5a). The first origin is the channel filter, which the observer knows. From its shape <code>powerCovariance</code> derives the
+noise bandwidth \(B_\mathrm{noise}\), about 3 MHz for a 3.125 MHz channel, and the noise coefficients: the variance <var>V</var> of a
+detected time bin and its covariances <var>X</var>(<var>L</var>) with the bins that follow, both relative to the radiometer value
+(<a href="channels.html#powcov">6b.2</a>). These numbers say how the noise fluctuates. They do not say how strong it is.</p>
+<p>The second origin is the RFI mask of the observation. <code>blankingWeights</code> turns it into the valid fraction <var>W</var> of
+every time bin, and into the <var>V</var> and <var>X</var>(<var>L</var>) that a blank changes (<a href="excision.html#weights">E4</a>).
+<code>foldProfile</code> carries both to the phase bins: <code>weight</code> is the data a bin holds, <code>weight2</code> says how the
+noise of its time bins adds up, and <code>weightX</code> is the noise it shares with its neighbours (<a href="fold.html#weights">7.3</a>
+to <a href="fold.html#dataweights">7.5</a>). With the noise calibration switched on (<code>noiseCal</code>), <var>V</var> and
+<var>X</var>(<var>L</var>) of each channel are measured on the off-pulse data instead of derived from the filter.</p>
+<p>The third origin is the level of the noise, and it is the only factor taken from the data. The receiver sets it: the system
+temperature times the gain of the channel, plus whatever RFI is left in it. No setting of the processing holds that number, so the fit
+reads it from the profile it is fitting, as the model power \(m_{cj} = a_c + b\,s_c\,T(\phi_j - \tau)\), whose baseline
+\(a_c\) is the channel's own level. The level is enough, because the power of a noise-like signal fluctuates in proportion to its
+mean. The variance of a profile bin is therefore
+\(m_{cj}^2 / (B_\mathrm{noise}\,\Delta t) \times W_{2,cj} / W_{cj}^2\), and the weight is its inverse. The level depends on the
+fitted amplitude and shift, which is why the fit iterates.</p>
+<p>Figure 8.5b shows what these weights do, in a computed example with three channels that hold the same pulse. A clean channel has
+weight 1. A channel whose level RFI has raised to 3 has nine times the variance and a weight of 1/9. A channel with 70 % of its data
+blanked around the pulse keeps a weight of 0.3 there. The weighted fit reaches an SNR of 15.6. The equal-weight sum reaches 10.8, which is
+less than the 13.0 of the clean channel alone, because the sum takes in the noisy channel at full strength.</p>
+<p>What is left is the step from 128 channels to one shift, and it needs no alignment. Dedispersion has referred every channel to
+the same frequency, and the fold has used one phase model, so a phase bin means the same pulse phase in all of them. Each channel therefore
+has its own weighted correlation with the template,
+\(C_c(\tau) = \sum_j w_{cj}\,(\mathrm{prof}_{cj} - \bar p_c)\,T(\phi_j - \tau)\), on the same axis of trial shifts, and
+\(N(\tau)\) of Eq. (8.16) is their sum, \(\sum_c s_c\,C_c(\tau)\). The code adds the channels bin by bin first and correlates
+once, which gives the same number with one FFT. Figure 8.5c shows why the sum works where no channel does. A single channel at an SNR of
+1.3 has a curve of noise bumps, and its highest point lies at the pulse in only 5 of 32 channels. The pulse adds at the same shift in
+every channel and the bumps do not, so the sum of the 32 peaks at the pulse, with a height of 6.7. A wrong DM breaks this, because it
+moves the pulse by a different amount in each channel. The fit cannot see that, because it never looks at a channel alone.</p>
 <p>Every fit so far, with one channel or many, has taken one input for granted: the template.</p>
 <details><summary>History</summary>
 <p>Equal weights: step A2a, 7 Oct 2026. Optimal weighting: step A2c-1, the same day. <code>toa.converged</code> is kept since
@@ -632,6 +685,201 @@ why constant-envelope RFI needs no excision on the channel path (<a href="excisi
 carrier, against 74 on the full band).</figcaption>
 </figure>
 
+<figure class="scroll">
+<svg class="wide" viewBox="0 0 860 1346" role="img" aria-label="Where the weight of a profile bin comes from: the channel filter gives the noise bandwidth and the noise coefficients, the RFI mask gives the data weights, the fold carries both to the phase bins, and the data give the level; their product is the variance, and the weight is its inverse. Below, three channels with the same pulse and their weights, and the weighted combination. Last, the correlations of four single channels with the template, which show no clear peak, and the sum over 32 channels, which peaks at the true shift">
+  <defs>
+    <marker id="ar-wf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  <text class="ttl" x="10" y="16">a · where each number in the weight comes from</text>
+  <rect class="box proc" x="10" y="30" width="260" height="52" rx="7"/>
+  <text class="ttl" x="140.0" y="52" text-anchor="middle">the channel filter</text>
+  <text class="sub" x="140.0" y="68" text-anchor="middle">known: band-edge taper, time bin</text>
+  <rect class="box proc" x="290" y="30" width="260" height="52" rx="7"/>
+  <text class="ttl" x="420.0" y="52" text-anchor="middle">the RFI mask</text>
+  <text class="sub" x="420.0" y="68" text-anchor="middle">this observation: the blanked samples</text>
+  <rect class="box rx" x="590" y="30" width="260" height="52" rx="7"/>
+  <text class="ttl" x="720.0" y="52" text-anchor="middle">the receiver and the sky</text>
+  <text class="sub" x="720.0" y="68" text-anchor="middle">noise power × gain, leftover RFI</text>
+  <rect class="box proc" x="10" y="112" width="260" height="66" rx="7"/>
+  <text class="fn" x="140.0" y="134" text-anchor="middle">powerCovariance</text>
+  <text class="sub" x="140.0" y="150" text-anchor="middle">noise bandwidth B ≈ 3 MHz;</text>
+  <text class="sub" x="140.0" y="166" text-anchor="middle">V = 0.888, X(1) = 0.046 (relative)</text>
+  <rect class="box proc" x="290" y="112" width="260" height="66" rx="7"/>
+  <text class="fn" x="420.0" y="134" text-anchor="middle">blankingWeights</text>
+  <text class="sub" x="420.0" y="150" text-anchor="middle">per time bin: the valid fraction W,</text>
+  <text class="sub" x="420.0" y="166" text-anchor="middle">and V, X(L) as changed by a blank</text>
+  <rect class="box rx" x="590" y="112" width="260" height="66" rx="7"/>
+  <text class="ttl" x="720.0" y="134" text-anchor="middle">the level of the profile</text>
+  <text class="sub" x="720.0" y="150" text-anchor="middle">m = a + b·s·T: the channel’s baseline a,</text>
+  <text class="sub" x="720.0" y="166" text-anchor="middle">plus the pulse; read from the data</text>
+  <rect class="box proc" x="150" y="208" width="400" height="66" rx="7"/>
+  <text class="fn" x="350.0" y="230" text-anchor="middle">foldProfile</text>
+  <text class="sub" x="350.0" y="246" text-anchor="middle">per phase bin: weight W (the data it holds), weight2 W2</text>
+  <text class="sub" x="350.0" y="262" text-anchor="middle">(how its noise adds up), weightX (noise shared with neighbours)</text>
+  <path class="line" marker-end="url(#ar-wf)" d="M140 82 V110"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M420 82 V110"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M720 82 V110"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M80 178 V322"/>
+  <text class="sub" x="88" y="250">B, Δt</text>
+  <path class="line" marker-end="url(#ar-wf)" d="M210 178 V206"/>
+  <text class="sub" x="218" y="197">V, X(L)</text>
+  <path class="line" marker-end="url(#ar-wf)" d="M420 178 V206"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M350 274 V322"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M720 178 V322"/>
+  <rect class="box val" x="10" y="296" width="790" height="100" rx="7"/>
+  <text class="lbl" x="24" y="314">variance of one profile bin (channel c, phase bin j) = the product of three factors</text>
+  <rect class="box" x="20" y="324" width="150" height="28" rx="5"/>
+  <text class="fn" x="95.0" y="343" text-anchor="middle">1 / (B · Δt)</text>
+  <text class="sub" x="95.0" y="368" text-anchor="middle">the radiometer factor:</text>
+  <text class="sub" x="95.0" y="383" text-anchor="middle">from the channel filter</text>
+  <rect class="box" x="240" y="324" width="220" height="28" rx="5"/>
+  <text class="fn" x="350.0" y="343" text-anchor="middle">W2 / W²</text>
+  <text class="sub" x="350.0" y="368" text-anchor="middle">the fold factor: from the</text>
+  <text class="sub" x="350.0" y="383" text-anchor="middle">mask and the assignment</text>
+  <rect class="box" x="620" y="324" width="170" height="28" rx="5"/>
+  <text class="fn" x="705.0" y="343" text-anchor="middle">m²</text>
+  <text class="sub" x="705.0" y="368" text-anchor="middle">the level, squared:</text>
+  <text class="sub" x="705.0" y="383" text-anchor="middle">from the data</text>
+  <text class="fn" x="205" y="343" text-anchor="middle">×</text>
+  <text class="fn" x="540" y="343" text-anchor="middle">×</text>
+  <rect class="box proc" x="10" y="426" width="200" height="52" rx="7"/>
+  <text class="ttl" x="110.0" y="448" text-anchor="middle">weight w = 1 / variance</text>
+  <text class="sub" x="110.0" y="464" text-anchor="middle">one per channel and phase bin</text>
+  <rect class="box proc" x="240" y="426" width="380" height="52" rx="7"/>
+  <text class="fn" x="430.0" y="448" text-anchor="middle">estimateTOA 'optimal'</text>
+  <text class="sub" x="430.0" y="464" text-anchor="middle">min Σ w · [prof − a − b·s·T(φ − τ)]² over all channels and bins</text>
+  <rect class="box val" x="650" y="426" width="200" height="52" rx="7"/>
+  <text class="ttl" x="750.0" y="448" text-anchor="middle">τ (the TOA), b, a</text>
+  <text class="sub" x="750.0" y="464" text-anchor="middle">one shift, one amplitude</text>
+  <path class="line" marker-end="url(#ar-wf)" d="M110 396 V424"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M210 452 H238"/>
+  <path class="line" marker-end="url(#ar-wf)" d="M620 452 H648"/>
+  <path class="dash" marker-end="url(#ar-wf)" d="M830 426 V180"/>
+  <text class="sub" x="846" y="302" text-anchor="middle" transform="rotate(-90 846 302)">iterate: new level, new weights</text>
+  <text class="ttl" x="10" y="520">b · what the weights do: three channels with the same pulse (computed example)</text>
+  <text class="lbl" x="70" y="544">channel A · clean</text>
+  <path class="axis" d="M70 616 H490"/>
+  <path class="axis" d="M70 552 V616"/>
+  <path class="axis" d="M70 586.6 h-5"/>
+  <text class="sub" x="62" y="590.6" text-anchor="end">0</text>
+  <path class="axis" d="M70 569.3 h-5"/>
+  <text class="sub" x="62" y="573.3" text-anchor="end">1</text>
+  <path class="thin" d="M71.6 589.4 L74.9 591.2 L78.2 587.5 L81.5 585.1 L84.8 582.7 L88.0 586.2 L91.3 588.5 L94.6 589.3 L97.9 584.0 L101.2 580.9 L104.5 585.7 L107.7 590.9 L111.0 589.9 L114.3 581.1 L117.6 585.9 L120.9 592.6 L124.1 586.9 L127.4 590.6 L130.7 588.8 L134.0 588.3 L137.3 589.1 L140.5 584.7 L143.8 586.8 L147.1 588.6 L150.4 585.2 L153.7 583.7 L157.0 592.3 L160.2 587.5 L163.5 590.0 L166.8 587.2 L170.1 591.1 L173.4 586.5 L176.6 586.7 L179.9 587.6 L183.2 590.2 L186.5 588.0 L189.8 590.4 L193.0 591.3 L196.3 585.8 L199.6 590.4 L202.9 582.5 L206.2 584.1 L209.5 593.5 L212.7 585.7 L216.0 590.4 L219.3 586.5 L222.6 586.4 L225.9 593.5 L229.1 587.4 L232.4 587.4 L235.7 583.1 L239.0 590.4 L242.3 583.5 L245.5 589.5 L248.8 586.1 L252.1 586.9 L255.4 577.7 L258.7 579.0 L262.0 570.4 L265.2 574.2 L268.5 571.2 L271.8 569.0 L275.1 572.4 L278.4 569.7 L281.6 564.7 L284.9 571.7 L288.2 571.3 L291.5 574.2 L294.8 574.4 L298.0 580.1 L301.3 581.5 L304.6 581.8 L307.9 583.7 L311.2 588.0 L314.5 582.6 L317.7 590.6 L321.0 590.5 L324.3 590.9 L327.6 583.2 L330.9 587.8 L334.1 589.9 L337.4 590.5 L340.7 585.1 L344.0 590.2 L347.3 591.0 L350.5 584.5 L353.8 590.7 L357.1 587.7 L360.4 586.6 L363.7 588.1 L367.0 586.8 L370.2 582.0 L373.5 588.4 L376.8 591.0 L380.1 592.9 L383.4 587.3 L386.6 587.8 L389.9 585.7 L393.2 588.2 L396.5 588.3 L399.8 589.1 L403.0 588.4 L406.3 586.0 L409.6 587.9 L412.9 586.2 L416.2 580.0 L419.5 584.9 L422.7 592.0 L426.0 580.6 L429.3 585.4 L432.6 589.9 L435.9 583.5 L439.1 586.5 L442.4 588.7 L445.7 588.8 L449.0 590.0 L452.3 586.4 L455.5 582.9 L458.8 587.7 L462.1 585.1 L465.4 580.1 L468.7 590.8 L472.0 585.7 L475.2 587.7 L478.5 590.3 L481.8 590.1 L485.1 586.6 L488.4 585.1"/>
+  <path class="s1" d="M71.6 586.6 L74.9 586.6 L78.2 586.6 L81.5 586.6 L84.8 586.6 L88.0 586.6 L91.3 586.6 L94.6 586.6 L97.9 586.6 L101.2 586.6 L104.5 586.6 L107.7 586.6 L111.0 586.6 L114.3 586.6 L117.6 586.6 L120.9 586.6 L124.1 586.6 L127.4 586.6 L130.7 586.6 L134.0 586.6 L137.3 586.6 L140.5 586.6 L143.8 586.6 L147.1 586.6 L150.4 586.6 L153.7 586.6 L157.0 586.6 L160.2 586.6 L163.5 586.6 L166.8 586.6 L170.1 586.6 L173.4 586.6 L176.6 586.6 L179.9 586.6 L183.2 586.6 L186.5 586.6 L189.8 586.6 L193.0 586.6 L196.3 586.6 L199.6 586.6 L202.9 586.6 L206.2 586.6 L209.5 586.6 L212.7 586.6 L216.0 586.6 L219.3 586.6 L222.6 586.6 L225.9 586.6 L229.1 586.6 L232.4 586.5 L235.7 586.5 L239.0 586.3 L242.3 586.1 L245.5 585.7 L248.8 585.0 L252.1 584.0 L255.4 582.7 L258.7 580.9 L262.0 578.8 L265.2 576.5 L268.5 574.1 L271.8 571.9 L275.1 570.3 L278.4 569.4 L281.6 569.4 L284.9 570.3 L288.2 571.9 L291.5 574.1 L294.8 576.5 L298.0 578.8 L301.3 580.9 L304.6 582.7 L307.9 584.0 L311.2 585.0 L314.5 585.7 L317.7 586.1 L321.0 586.3 L324.3 586.5 L327.6 586.5 L330.9 586.6 L334.1 586.6 L337.4 586.6 L340.7 586.6 L344.0 586.6 L347.3 586.6 L350.5 586.6 L353.8 586.6 L357.1 586.6 L360.4 586.6 L363.7 586.6 L367.0 586.6 L370.2 586.6 L373.5 586.6 L376.8 586.6 L380.1 586.6 L383.4 586.6 L386.6 586.6 L389.9 586.6 L393.2 586.6 L396.5 586.6 L399.8 586.6 L403.0 586.6 L406.3 586.6 L409.6 586.6 L412.9 586.6 L416.2 586.6 L419.5 586.6 L422.7 586.6 L426.0 586.6 L429.3 586.6 L432.6 586.6 L435.9 586.6 L439.1 586.6 L442.4 586.6 L445.7 586.6 L449.0 586.6 L452.3 586.6 L455.5 586.6 L458.8 586.6 L462.1 586.6 L465.4 586.6 L468.7 586.6 L472.0 586.6 L475.2 586.6 L478.5 586.6 L481.8 586.6 L485.1 586.6 L488.4 586.6"/>
+  <rect class="heat" x="70.0" y="620" width="420.0" height="9" opacity="1.00"/>
+  <rect class="frame" x="70" y="620" width="420" height="9"/>
+  <text class="sub" x="62" y="629" text-anchor="end">weight</text>
+  <text class="sub" x="506" y="586">level 1 → variance 1 → weight 1</text>
+  <text class="lbl" x="70" y="656">channel B · leftover RFI raises the level to 3</text>
+  <path class="axis" d="M70 728 H490"/>
+  <path class="axis" d="M70 664 V728"/>
+  <path class="axis" d="M70 698.6 h-5"/>
+  <text class="sub" x="62" y="702.6" text-anchor="end">0</text>
+  <path class="axis" d="M70 681.3 h-5"/>
+  <text class="sub" x="62" y="685.3" text-anchor="end">1</text>
+  <path class="thin" d="M71.6 704.1 L74.9 698.0 L78.2 691.1 L81.5 695.5 L84.8 689.6 L88.0 693.8 L91.3 693.5 L94.6 679.6 L97.9 692.1 L101.2 697.3 L104.5 691.2 L107.7 708.1 L111.0 702.1 L114.3 690.4 L117.6 692.0 L120.9 682.5 L124.1 698.5 L127.4 713.8 L130.7 678.4 L134.0 687.3 L137.3 709.6 L140.5 684.3 L143.8 698.3 L147.1 717.4 L150.4 703.0 L153.7 703.9 L157.0 682.1 L160.2 706.8 L163.5 701.2 L166.8 701.5 L170.1 702.5 L173.4 708.1 L176.6 696.3 L179.9 687.4 L183.2 692.1 L186.5 708.2 L189.8 710.5 L193.0 697.4 L196.3 705.9 L199.6 705.1 L202.9 716.0 L206.2 678.4 L209.5 689.1 L212.7 708.7 L216.0 689.2 L219.3 684.7 L222.6 723.4 L225.9 704.3 L229.1 702.6 L232.4 691.8 L235.7 699.7 L239.0 700.7 L242.3 698.7 L245.5 678.4 L248.8 674.6 L252.1 701.5 L255.4 704.3 L258.7 665.0 L262.0 701.0 L265.2 694.4 L268.5 685.7 L271.8 678.9 L275.1 671.6 L278.4 677.4 L281.6 690.5 L284.9 677.0 L288.2 681.3 L291.5 666.6 L294.8 688.6 L298.0 704.7 L301.3 703.8 L304.6 679.6 L307.9 701.6 L311.2 718.8 L314.5 703.7 L317.7 698.1 L321.0 686.0 L324.3 709.0 L327.6 691.6 L330.9 690.3 L334.1 705.8 L337.4 700.5 L340.7 680.2 L344.0 680.7 L347.3 689.7 L350.5 695.1 L353.8 686.8 L357.1 700.1 L360.4 699.6 L363.7 707.5 L367.0 698.5 L370.2 699.4 L373.5 669.8 L376.8 700.6 L380.1 685.4 L383.4 684.9 L386.6 700.5 L389.9 686.5 L393.2 721.2 L396.5 697.6 L399.8 689.7 L403.0 723.5 L406.3 710.6 L409.6 687.6 L412.9 701.3 L416.2 710.0 L419.5 702.5 L422.7 704.2 L426.0 691.1 L429.3 693.9 L432.6 701.5 L435.9 705.5 L439.1 699.2 L442.4 684.8 L445.7 695.0 L449.0 692.0 L452.3 700.2 L455.5 712.0 L458.8 706.0 L462.1 691.8 L465.4 697.5 L468.7 708.0 L472.0 715.4 L475.2 697.4 L478.5 702.1 L481.8 702.2 L485.1 702.0 L488.4 695.6"/>
+  <path class="s1" d="M71.6 698.6 L74.9 698.6 L78.2 698.6 L81.5 698.6 L84.8 698.6 L88.0 698.6 L91.3 698.6 L94.6 698.6 L97.9 698.6 L101.2 698.6 L104.5 698.6 L107.7 698.6 L111.0 698.6 L114.3 698.6 L117.6 698.6 L120.9 698.6 L124.1 698.6 L127.4 698.6 L130.7 698.6 L134.0 698.6 L137.3 698.6 L140.5 698.6 L143.8 698.6 L147.1 698.6 L150.4 698.6 L153.7 698.6 L157.0 698.6 L160.2 698.6 L163.5 698.6 L166.8 698.6 L170.1 698.6 L173.4 698.6 L176.6 698.6 L179.9 698.6 L183.2 698.6 L186.5 698.6 L189.8 698.6 L193.0 698.6 L196.3 698.6 L199.6 698.6 L202.9 698.6 L206.2 698.6 L209.5 698.6 L212.7 698.6 L216.0 698.6 L219.3 698.6 L222.6 698.6 L225.9 698.6 L229.1 698.6 L232.4 698.5 L235.7 698.5 L239.0 698.3 L242.3 698.1 L245.5 697.7 L248.8 697.0 L252.1 696.0 L255.4 694.7 L258.7 692.9 L262.0 690.8 L265.2 688.5 L268.5 686.1 L271.8 683.9 L275.1 682.3 L278.4 681.4 L281.6 681.4 L284.9 682.3 L288.2 683.9 L291.5 686.1 L294.8 688.5 L298.0 690.8 L301.3 692.9 L304.6 694.7 L307.9 696.0 L311.2 697.0 L314.5 697.7 L317.7 698.1 L321.0 698.3 L324.3 698.5 L327.6 698.5 L330.9 698.6 L334.1 698.6 L337.4 698.6 L340.7 698.6 L344.0 698.6 L347.3 698.6 L350.5 698.6 L353.8 698.6 L357.1 698.6 L360.4 698.6 L363.7 698.6 L367.0 698.6 L370.2 698.6 L373.5 698.6 L376.8 698.6 L380.1 698.6 L383.4 698.6 L386.6 698.6 L389.9 698.6 L393.2 698.6 L396.5 698.6 L399.8 698.6 L403.0 698.6 L406.3 698.6 L409.6 698.6 L412.9 698.6 L416.2 698.6 L419.5 698.6 L422.7 698.6 L426.0 698.6 L429.3 698.6 L432.6 698.6 L435.9 698.6 L439.1 698.6 L442.4 698.6 L445.7 698.6 L449.0 698.6 L452.3 698.6 L455.5 698.6 L458.8 698.6 L462.1 698.6 L465.4 698.6 L468.7 698.6 L472.0 698.6 L475.2 698.6 L478.5 698.6 L481.8 698.6 L485.1 698.6 L488.4 698.6"/>
+  <rect class="heat" x="70.0" y="732" width="420.0" height="9" opacity="0.11"/>
+  <rect class="frame" x="70" y="732" width="420" height="9"/>
+  <text class="sub" x="62" y="741" text-anchor="end">weight</text>
+  <text class="sub" x="506" y="698">level 3 → variance 9 → weight 1/9</text>
+  <text class="lbl" x="70" y="768">channel C · 70 % of the data blanked around the pulse</text>
+  <rect class="fillfg" x="238.0" y="776" width="92.4" height="64"/>
+  <path class="axis" d="M70 840 H490"/>
+  <path class="axis" d="M70 776 V840"/>
+  <path class="axis" d="M70 810.6 h-5"/>
+  <text class="sub" x="62" y="814.6" text-anchor="end">0</text>
+  <path class="axis" d="M70 793.3 h-5"/>
+  <text class="sub" x="62" y="797.3" text-anchor="end">1</text>
+  <path class="thin" d="M71.6 809.6 L74.9 807.3 L78.2 807.4 L81.5 806.0 L84.8 807.8 L88.0 811.8 L91.3 810.8 L94.6 808.9 L97.9 811.7 L101.2 808.7 L104.5 806.6 L107.7 813.4 L111.0 816.7 L114.3 806.5 L117.6 810.5 L120.9 808.1 L124.1 815.2 L127.4 804.6 L130.7 808.0 L134.0 811.0 L137.3 811.8 L140.5 810.2 L143.8 811.2 L147.1 811.6 L150.4 814.5 L153.7 806.2 L157.0 810.7 L160.2 810.3 L163.5 810.3 L166.8 818.8 L170.1 808.8 L173.4 811.7 L176.6 811.6 L179.9 810.4 L183.2 814.0 L186.5 807.7 L189.8 813.0 L193.0 813.7 L196.3 813.6 L199.6 810.0 L202.9 808.0 L206.2 812.7 L209.5 815.8 L212.7 806.9 L216.0 814.3 L219.3 806.5 L222.6 810.8 L225.9 813.0 L229.1 812.8 L232.4 808.9 L235.7 807.4 L239.0 811.6 L242.3 804.1 L245.5 796.5 L248.8 810.3 L252.1 815.3 L255.4 813.3 L258.7 813.7 L262.0 806.9 L265.2 805.0 L268.5 806.5 L271.8 792.6 L275.1 810.8 L278.4 801.8 L281.6 780.7 L284.9 787.7 L288.2 792.6 L291.5 795.2 L294.8 789.3 L298.0 799.4 L301.3 804.4 L304.6 814.5 L307.9 808.5 L311.2 813.6 L314.5 814.1 L317.7 814.6 L321.0 810.6 L324.3 812.5 L327.6 805.0 L330.9 815.2 L334.1 811.2 L337.4 804.2 L340.7 810.5 L344.0 806.4 L347.3 806.7 L350.5 806.0 L353.8 808.0 L357.1 815.4 L360.4 811.5 L363.7 811.9 L367.0 816.0 L370.2 812.2 L373.5 814.9 L376.8 816.4 L380.1 809.9 L383.4 810.7 L386.6 813.0 L389.9 813.9 L393.2 812.5 L396.5 812.0 L399.8 812.0 L403.0 810.8 L406.3 812.1 L409.6 809.3 L412.9 808.8 L416.2 809.4 L419.5 812.9 L422.7 812.7 L426.0 809.1 L429.3 811.3 L432.6 810.7 L435.9 819.2 L439.1 819.9 L442.4 809.4 L445.7 809.5 L449.0 805.8 L452.3 808.1 L455.5 809.8 L458.8 810.5 L462.1 815.5 L465.4 807.5 L468.7 812.7 L472.0 808.9 L475.2 809.9 L478.5 809.7 L481.8 807.5 L485.1 812.3 L488.4 811.9"/>
+  <path class="s1" d="M71.6 810.6 L74.9 810.6 L78.2 810.6 L81.5 810.6 L84.8 810.6 L88.0 810.6 L91.3 810.6 L94.6 810.6 L97.9 810.6 L101.2 810.6 L104.5 810.6 L107.7 810.6 L111.0 810.6 L114.3 810.6 L117.6 810.6 L120.9 810.6 L124.1 810.6 L127.4 810.6 L130.7 810.6 L134.0 810.6 L137.3 810.6 L140.5 810.6 L143.8 810.6 L147.1 810.6 L150.4 810.6 L153.7 810.6 L157.0 810.6 L160.2 810.6 L163.5 810.6 L166.8 810.6 L170.1 810.6 L173.4 810.6 L176.6 810.6 L179.9 810.6 L183.2 810.6 L186.5 810.6 L189.8 810.6 L193.0 810.6 L196.3 810.6 L199.6 810.6 L202.9 810.6 L206.2 810.6 L209.5 810.6 L212.7 810.6 L216.0 810.6 L219.3 810.6 L222.6 810.6 L225.9 810.6 L229.1 810.6 L232.4 810.5 L235.7 810.5 L239.0 810.3 L242.3 810.1 L245.5 809.7 L248.8 809.0 L252.1 808.0 L255.4 806.7 L258.7 804.9 L262.0 802.8 L265.2 800.5 L268.5 798.1 L271.8 795.9 L275.1 794.3 L278.4 793.4 L281.6 793.4 L284.9 794.3 L288.2 795.9 L291.5 798.1 L294.8 800.5 L298.0 802.8 L301.3 804.9 L304.6 806.7 L307.9 808.0 L311.2 809.0 L314.5 809.7 L317.7 810.1 L321.0 810.3 L324.3 810.5 L327.6 810.5 L330.9 810.6 L334.1 810.6 L337.4 810.6 L340.7 810.6 L344.0 810.6 L347.3 810.6 L350.5 810.6 L353.8 810.6 L357.1 810.6 L360.4 810.6 L363.7 810.6 L367.0 810.6 L370.2 810.6 L373.5 810.6 L376.8 810.6 L380.1 810.6 L383.4 810.6 L386.6 810.6 L389.9 810.6 L393.2 810.6 L396.5 810.6 L399.8 810.6 L403.0 810.6 L406.3 810.6 L409.6 810.6 L412.9 810.6 L416.2 810.6 L419.5 810.6 L422.7 810.6 L426.0 810.6 L429.3 810.6 L432.6 810.6 L435.9 810.6 L439.1 810.6 L442.4 810.6 L445.7 810.6 L449.0 810.6 L452.3 810.6 L455.5 810.6 L458.8 810.6 L462.1 810.6 L465.4 810.6 L468.7 810.6 L472.0 810.6 L475.2 810.6 L478.5 810.6 L481.8 810.6 L485.1 810.6 L488.4 810.6"/>
+  <rect class="heat" x="70.0" y="844" width="167.3" height="9" opacity="1.00"/>
+  <rect class="heat" x="237.3" y="844" width="91.9" height="9" opacity="0.30"/>
+  <rect class="heat" x="329.2" y="844" width="160.8" height="9" opacity="1.00"/>
+  <rect class="frame" x="70" y="844" width="420" height="9"/>
+  <text class="sub" x="62" y="853" text-anchor="end">weight</text>
+  <text class="sub" x="506" y="810">valid fraction 0.3 → variance 3.3 → weight 0.3 there</text>
+  <text class="lbl" x="70" y="880">all three, weighted: Σ w · prof / Σ w</text>
+  <path class="axis" d="M70 952 H490"/>
+  <path class="axis" d="M70 888 V952"/>
+  <path class="axis" d="M70.0 952 v5"/>
+  <text class="sub" x="70.0" y="970" text-anchor="middle">0</text>
+  <path class="axis" d="M280.0 952 v5"/>
+  <text class="sub" x="280.0" y="970" text-anchor="middle">0.5</text>
+  <path class="axis" d="M490.0 952 v5"/>
+  <text class="sub" x="490.0" y="970" text-anchor="middle">1</text>
+  <path class="axis" d="M70 922.6 h-5"/>
+  <text class="sub" x="62" y="926.6" text-anchor="end">0</text>
+  <path class="axis" d="M70 905.3 h-5"/>
+  <text class="sub" x="62" y="909.3" text-anchor="end">1</text>
+  <text class="sub" x="280.0" y="986" text-anchor="middle">pulse phase [turns]</text>
+  <path class="thin" d="M71.6 923.7 L74.9 923.2 L78.2 921.1 L81.5 919.6 L84.8 918.9 L88.0 922.7 L91.3 923.3 L94.6 922.1 L97.9 921.5 L101.2 918.9 L104.5 919.9 L107.7 926.4 L111.0 927.3 L114.3 917.6 L117.6 921.9 L120.9 923.4 L124.1 924.9 L127.4 922.5 L130.7 921.4 L134.0 923.0 L137.3 924.9 L140.5 920.7 L143.8 923.0 L147.1 925.0 L150.4 924.0 L153.7 919.4 L157.0 924.5 L160.2 923.3 L163.5 924.2 L166.8 926.9 L170.1 924.1 L173.4 923.6 L176.6 923.0 L179.9 922.4 L183.2 925.6 L186.5 922.4 L189.8 926.2 L193.0 926.2 L196.3 924.0 L199.6 924.5 L202.9 920.4 L206.2 921.3 L209.5 927.8 L212.7 920.9 L216.0 925.6 L219.3 919.8 L222.6 923.9 L225.9 927.3 L229.1 924.2 L232.4 921.8 L235.7 919.5 L239.0 925.7 L242.3 919.0 L245.5 920.0 L248.8 920.3 L252.1 924.1 L255.4 917.3 L258.7 915.2 L262.0 910.5 L265.2 912.3 L268.5 909.8 L271.8 904.8 L275.1 910.4 L278.4 907.0 L281.6 900.1 L284.9 905.5 L288.2 906.6 L291.5 908.0 L294.8 908.6 L298.0 916.1 L301.3 918.1 L304.6 918.6 L307.9 920.3 L311.2 925.8 L314.5 920.9 L317.7 926.2 L321.0 924.3 L324.3 926.9 L327.6 918.4 L330.9 924.9 L334.1 924.8 L337.4 921.5 L340.7 920.9 L344.0 921.4 L347.3 922.3 L350.5 919.2 L353.8 922.7 L357.1 925.5 L360.4 923.1 L363.7 924.4 L367.0 925.2 L370.2 921.2 L373.5 924.0 L376.8 927.5 L380.1 924.6 L383.4 922.3 L386.6 924.4 L389.9 923.1 L393.2 925.4 L396.5 924.0 L399.8 924.0 L403.0 924.8 L406.3 923.7 L409.6 922.0 L412.9 921.7 L416.2 919.5 L419.5 923.1 L422.7 926.5 L426.0 918.6 L429.3 922.1 L432.6 924.4 L435.9 925.6 L439.1 927.0 L442.4 922.3 L445.7 922.9 L449.0 921.6 L452.3 921.4 L455.5 921.2 L458.8 923.5 L462.1 923.9 L465.4 918.0 L468.7 926.1 L472.0 922.2 L475.2 922.7 L478.5 924.1 L481.8 923.0 L485.1 923.6 L488.4 922.4"/>
+  <path class="s1" d="M71.6 922.6 L74.9 922.6 L78.2 922.6 L81.5 922.6 L84.8 922.6 L88.0 922.6 L91.3 922.6 L94.6 922.6 L97.9 922.6 L101.2 922.6 L104.5 922.6 L107.7 922.6 L111.0 922.6 L114.3 922.6 L117.6 922.6 L120.9 922.6 L124.1 922.6 L127.4 922.6 L130.7 922.6 L134.0 922.6 L137.3 922.6 L140.5 922.6 L143.8 922.6 L147.1 922.6 L150.4 922.6 L153.7 922.6 L157.0 922.6 L160.2 922.6 L163.5 922.6 L166.8 922.6 L170.1 922.6 L173.4 922.6 L176.6 922.6 L179.9 922.6 L183.2 922.6 L186.5 922.6 L189.8 922.6 L193.0 922.6 L196.3 922.6 L199.6 922.6 L202.9 922.6 L206.2 922.6 L209.5 922.6 L212.7 922.6 L216.0 922.6 L219.3 922.6 L222.6 922.6 L225.9 922.6 L229.1 922.6 L232.4 922.5 L235.7 922.5 L239.0 922.3 L242.3 922.1 L245.5 921.7 L248.8 921.0 L252.1 920.0 L255.4 918.7 L258.7 916.9 L262.0 914.8 L265.2 912.5 L268.5 910.1 L271.8 907.9 L275.1 906.3 L278.4 905.4 L281.6 905.4 L284.9 906.3 L288.2 907.9 L291.5 910.1 L294.8 912.5 L298.0 914.8 L301.3 916.9 L304.6 918.7 L307.9 920.0 L311.2 921.0 L314.5 921.7 L317.7 922.1 L321.0 922.3 L324.3 922.5 L327.6 922.5 L330.9 922.6 L334.1 922.6 L337.4 922.6 L340.7 922.6 L344.0 922.6 L347.3 922.6 L350.5 922.6 L353.8 922.6 L357.1 922.6 L360.4 922.6 L363.7 922.6 L367.0 922.6 L370.2 922.6 L373.5 922.6 L376.8 922.6 L380.1 922.6 L383.4 922.6 L386.6 922.6 L389.9 922.6 L393.2 922.6 L396.5 922.6 L399.8 922.6 L403.0 922.6 L406.3 922.6 L409.6 922.6 L412.9 922.6 L416.2 922.6 L419.5 922.6 L422.7 922.6 L426.0 922.6 L429.3 922.6 L432.6 922.6 L435.9 922.6 L439.1 922.6 L442.4 922.6 L445.7 922.6 L449.0 922.6 L452.3 922.6 L455.5 922.6 L458.8 922.6 L462.1 922.6 L465.4 922.6 L468.7 922.6 L472.0 922.6 L475.2 922.6 L478.5 922.6 L481.8 922.6 L485.1 922.6 L488.4 922.6"/>
+  <rect class="heat" x="70.0" y="990" width="167.3" height="9" opacity="1.00"/>
+  <rect class="heat" x="237.3" y="990" width="91.9" height="9" opacity="0.67"/>
+  <rect class="heat" x="329.2" y="990" width="160.8" height="9" opacity="1.00"/>
+  <rect class="frame" x="70" y="990" width="420" height="9"/>
+  <text class="sub" x="62" y="999" text-anchor="end">weight</text>
+  <text class="sub" x="506" y="922">weights add: 2.1 clean bins off the pulse, 1.4 on it</text>
+  <path class="thin" d="M506 994 h24"/><text class="sub" x="536" y="998">the profile, baseline removed</text>
+  <path class="s1" d="M506 1012 h24"/><text class="sub" x="536" y="1016">the pulse b·T it holds</text>
+  <text class="ttl" x="10" y="1056">c · from many channels to one fit: the weighted correlations add (a second example, 32 channels)</text>
+  <path class="grid" d="M70 1096.0 H400"/>
+  <path class="thin" d="M70.0 1097.4 L71.3 1097.0 L72.6 1096.6 L73.9 1096.1 L75.2 1095.6 L76.4 1095.1 L77.7 1094.5 L79.0 1093.9 L80.3 1093.3 L81.6 1092.7 L82.9 1092.1 L84.2 1091.5 L85.5 1091.0 L86.8 1090.4 L88.0 1090.0 L89.3 1089.6 L90.6 1089.3 L91.9 1089.0 L93.2 1088.9 L94.5 1088.9 L95.8 1088.9 L97.1 1089.1 L98.4 1089.4 L99.6 1089.7 L100.9 1090.1 L102.2 1090.7 L103.5 1091.2 L104.8 1091.9 L106.1 1092.5 L107.4 1093.2 L108.7 1093.9 L110.0 1094.5 L111.2 1095.2 L112.5 1095.8 L113.8 1096.3 L115.1 1096.8 L116.4 1097.3 L117.7 1097.7 L119.0 1098.0 L120.3 1098.2 L121.6 1098.3 L122.9 1098.4 L124.1 1098.4 L125.4 1098.3 L126.7 1098.1 L128.0 1097.9 L129.3 1097.6 L130.6 1097.2 L131.9 1096.8 L133.2 1096.4 L134.5 1096.0 L135.7 1095.6 L137.0 1095.2 L138.3 1094.8 L139.6 1094.5 L140.9 1094.2 L142.2 1094.1 L143.5 1093.9 L144.8 1093.9 L146.1 1094.0 L147.3 1094.1 L148.6 1094.3 L149.9 1094.5 L151.2 1094.8 L152.5 1095.2 L153.8 1095.6 L155.1 1096.1 L156.4 1096.6 L157.7 1097.0 L158.9 1097.5 L160.2 1098.0 L161.5 1098.5 L162.8 1098.9 L164.1 1099.3 L165.4 1099.6 L166.7 1099.9 L168.0 1100.1 L169.3 1100.3 L170.5 1100.4 L171.8 1100.4 L173.1 1100.3 L174.4 1100.1 L175.7 1099.9 L177.0 1099.5 L178.3 1099.1 L179.6 1098.6 L180.9 1098.0 L182.1 1097.4 L183.4 1096.8 L184.7 1096.1 L186.0 1095.4 L187.3 1094.7 L188.6 1094.0 L189.9 1093.4 L191.2 1092.8 L192.5 1092.4 L193.8 1092.0 L195.0 1091.6 L196.3 1091.4 L197.6 1091.3 L198.9 1091.2 L200.2 1091.3 L201.5 1091.4 L202.8 1091.6 L204.1 1091.9 L205.4 1092.2 L206.6 1092.6 L207.9 1092.9 L209.2 1093.3 L210.5 1093.6 L211.8 1094.0 L213.1 1094.3 L214.4 1094.5 L215.7 1094.6 L217.0 1094.7 L218.2 1094.6 L219.5 1094.5 L220.8 1094.3 L222.1 1094.0 L223.4 1093.7 L224.7 1093.3 L226.0 1092.8 L227.3 1092.3 L228.6 1091.8 L229.8 1091.4 L231.1 1091.0 L232.4 1090.6 L233.7 1090.3 L235.0 1090.1 L236.3 1090.0 L237.6 1089.9 L238.9 1089.9 L240.2 1090.0 L241.4 1090.2 L242.7 1090.3 L244.0 1090.5 L245.3 1090.7 L246.6 1090.9 L247.9 1091.1 L249.2 1091.1 L250.5 1091.2 L251.8 1091.1 L253.0 1091.0 L254.3 1090.9 L255.6 1090.6 L256.9 1090.3 L258.2 1089.9 L259.5 1089.5 L260.8 1089.1 L262.1 1088.7 L263.4 1088.3 L264.6 1087.9 L265.9 1087.6 L267.2 1087.4 L268.5 1087.3 L269.8 1087.2 L271.1 1087.3 L272.4 1087.6 L273.7 1087.9 L275.0 1088.5 L276.2 1089.2 L277.5 1090.0 L278.8 1091.0 L280.1 1092.1 L281.4 1093.4 L282.7 1094.7 L284.0 1096.2 L285.3 1097.7 L286.6 1099.2 L287.9 1100.8 L289.1 1102.3 L290.4 1103.8 L291.7 1105.2 L293.0 1106.6 L294.3 1107.7 L295.6 1108.8 L296.9 1109.6 L298.2 1110.3 L299.5 1110.8 L300.7 1111.1 L302.0 1111.2 L303.3 1111.0 L304.6 1110.7 L305.9 1110.3 L307.2 1109.6 L308.5 1108.9 L309.8 1108.0 L311.1 1107.0 L312.3 1106.0 L313.6 1104.9 L314.9 1103.8 L316.2 1102.8 L317.5 1101.7 L318.8 1100.8 L320.1 1099.9 L321.4 1099.1 L322.7 1098.3 L323.9 1097.7 L325.2 1097.3 L326.5 1096.9 L327.8 1096.7 L329.1 1096.6 L330.4 1096.6 L331.7 1096.7 L333.0 1097.0 L334.3 1097.3 L335.5 1097.7 L336.8 1098.3 L338.1 1098.8 L339.4 1099.4 L340.7 1100.0 L342.0 1100.6 L343.3 1101.2 L344.6 1101.8 L345.9 1102.2 L347.1 1102.5 L348.4 1102.8 L349.7 1102.9 L351.0 1102.8 L352.3 1102.6 L353.6 1102.3 L354.9 1101.8 L356.2 1101.2 L357.5 1100.5 L358.8 1099.8 L360.0 1098.9 L361.3 1098.1 L362.6 1097.3 L363.9 1096.5 L365.2 1095.8 L366.5 1095.2 L367.8 1094.7 L369.1 1094.4 L370.4 1094.1 L371.6 1094.0 L372.9 1094.1 L374.2 1094.2 L375.5 1094.4 L376.8 1094.8 L378.1 1095.2 L379.4 1095.6 L380.7 1096.0 L382.0 1096.5 L383.2 1096.9 L384.5 1097.3 L385.8 1097.7 L387.1 1098.0 L388.4 1098.2 L389.7 1098.4 L391.0 1098.4 L392.3 1098.5 L393.6 1098.4 L394.8 1098.3 L396.1 1098.2 L397.4 1098.0 L398.7 1097.7"/>
+  <text class="sub" x="62" y="1100" text-anchor="end">channel 1</text>
+  <path class="grid" d="M70 1150.0 H400"/>
+  <path class="thin" d="M70.0 1158.4 L71.3 1158.2 L72.6 1158.0 L73.9 1157.7 L75.2 1157.5 L76.4 1157.1 L77.7 1156.8 L79.0 1156.4 L80.3 1156.0 L81.6 1155.6 L82.9 1155.1 L84.2 1154.6 L85.5 1154.1 L86.8 1153.5 L88.0 1152.9 L89.3 1152.2 L90.6 1151.5 L91.9 1150.8 L93.2 1150.2 L94.5 1149.5 L95.8 1148.8 L97.1 1148.2 L98.4 1147.6 L99.6 1147.1 L100.9 1146.6 L102.2 1146.2 L103.5 1145.9 L104.8 1145.7 L106.1 1145.6 L107.4 1145.6 L108.7 1145.6 L110.0 1145.7 L111.2 1145.9 L112.5 1146.1 L113.8 1146.4 L115.1 1146.6 L116.4 1146.9 L117.7 1147.1 L119.0 1147.4 L120.3 1147.6 L121.6 1147.7 L122.9 1147.8 L124.1 1148.0 L125.4 1148.0 L126.7 1148.1 L128.0 1148.2 L129.3 1148.4 L130.6 1148.5 L131.9 1148.8 L133.2 1149.1 L134.5 1149.6 L135.7 1150.1 L137.0 1150.8 L138.3 1151.6 L139.6 1152.5 L140.9 1153.4 L142.2 1154.5 L143.5 1155.6 L144.8 1156.8 L146.1 1158.0 L147.3 1159.1 L148.6 1160.2 L149.9 1161.2 L151.2 1162.1 L152.5 1162.8 L153.8 1163.4 L155.1 1163.8 L156.4 1164.0 L157.7 1164.0 L158.9 1163.8 L160.2 1163.4 L161.5 1162.9 L162.8 1162.2 L164.1 1161.4 L165.4 1160.5 L166.7 1159.6 L168.0 1158.7 L169.3 1157.8 L170.5 1156.9 L171.8 1156.1 L173.1 1155.4 L174.4 1154.8 L175.7 1154.3 L177.0 1154.0 L178.3 1153.7 L179.6 1153.6 L180.9 1153.6 L182.1 1153.6 L183.4 1153.7 L184.7 1153.9 L186.0 1154.1 L187.3 1154.3 L188.6 1154.4 L189.9 1154.6 L191.2 1154.7 L192.5 1154.7 L193.8 1154.7 L195.0 1154.6 L196.3 1154.3 L197.6 1154.0 L198.9 1153.5 L200.2 1153.0 L201.5 1152.3 L202.8 1151.5 L204.1 1150.6 L205.4 1149.6 L206.6 1148.6 L207.9 1147.5 L209.2 1146.4 L210.5 1145.4 L211.8 1144.3 L213.1 1143.3 L214.4 1142.4 L215.7 1141.6 L217.0 1141.0 L218.2 1140.4 L219.5 1140.0 L220.8 1139.8 L222.1 1139.7 L223.4 1139.8 L224.7 1140.1 L226.0 1140.4 L227.3 1141.0 L228.6 1141.6 L229.8 1142.3 L231.1 1143.1 L232.4 1144.0 L233.7 1144.8 L235.0 1145.6 L236.3 1146.3 L237.6 1147.0 L238.9 1147.5 L240.2 1147.9 L241.4 1148.2 L242.7 1148.3 L244.0 1148.2 L245.3 1148.0 L246.6 1147.6 L247.9 1147.1 L249.2 1146.6 L250.5 1145.9 L251.8 1145.3 L253.0 1144.7 L254.3 1144.2 L255.6 1143.7 L256.9 1143.4 L258.2 1143.1 L259.5 1143.1 L260.8 1143.2 L262.1 1143.4 L263.4 1143.7 L264.6 1144.2 L265.9 1144.7 L267.2 1145.4 L268.5 1146.0 L269.8 1146.7 L271.1 1147.4 L272.4 1148.0 L273.7 1148.6 L275.0 1149.1 L276.2 1149.6 L277.5 1149.9 L278.8 1150.1 L280.1 1150.3 L281.4 1150.3 L282.7 1150.2 L284.0 1150.0 L285.3 1149.7 L286.6 1149.3 L287.9 1148.8 L289.1 1148.2 L290.4 1147.5 L291.7 1146.7 L293.0 1145.9 L294.3 1145.0 L295.6 1144.0 L296.9 1143.1 L298.2 1142.1 L299.5 1141.1 L300.7 1140.2 L302.0 1139.3 L303.3 1138.5 L304.6 1137.8 L305.9 1137.2 L307.2 1136.7 L308.5 1136.3 L309.8 1136.1 L311.1 1136.1 L312.3 1136.2 L313.6 1136.5 L314.9 1137.0 L316.2 1137.6 L317.5 1138.3 L318.8 1139.2 L320.1 1140.1 L321.4 1141.2 L322.7 1142.3 L323.9 1143.4 L325.2 1144.5 L326.5 1145.6 L327.8 1146.7 L329.1 1147.7 L330.4 1148.6 L331.7 1149.5 L333.0 1150.2 L334.3 1150.7 L335.5 1151.2 L336.8 1151.5 L338.1 1151.7 L339.4 1151.8 L340.7 1151.8 L342.0 1151.7 L343.3 1151.5 L344.6 1151.3 L345.9 1151.1 L347.1 1150.9 L348.4 1150.7 L349.7 1150.5 L351.0 1150.3 L352.3 1150.3 L353.6 1150.2 L354.9 1150.3 L356.2 1150.4 L357.5 1150.6 L358.8 1150.8 L360.0 1151.0 L361.3 1151.3 L362.6 1151.7 L363.9 1152.0 L365.2 1152.4 L366.5 1152.8 L367.8 1153.2 L369.1 1153.7 L370.4 1154.1 L371.6 1154.5 L372.9 1155.0 L374.2 1155.4 L375.5 1155.8 L376.8 1156.3 L378.1 1156.7 L379.4 1157.1 L380.7 1157.4 L382.0 1157.8 L383.2 1158.1 L384.5 1158.4 L385.8 1158.6 L387.1 1158.8 L388.4 1159.0 L389.7 1159.1 L391.0 1159.1 L392.3 1159.1 L393.6 1159.1 L394.8 1159.0 L396.1 1158.9 L397.4 1158.8 L398.7 1158.6"/>
+  <text class="sub" x="62" y="1154" text-anchor="end">channel 2</text>
+  <path class="grid" d="M70 1204.0 H400"/>
+  <path class="thin" d="M70.0 1202.2 L71.3 1202.3 L72.6 1202.3 L73.9 1202.3 L75.2 1202.4 L76.4 1202.5 L77.7 1202.5 L79.0 1202.6 L80.3 1202.6 L81.6 1202.7 L82.9 1202.7 L84.2 1202.6 L85.5 1202.5 L86.8 1202.4 L88.0 1202.2 L89.3 1201.9 L90.6 1201.5 L91.9 1201.1 L93.2 1200.6 L94.5 1200.1 L95.8 1199.5 L97.1 1198.9 L98.4 1198.3 L99.6 1197.7 L100.9 1197.2 L102.2 1196.7 L103.5 1196.3 L104.8 1196.0 L106.1 1195.8 L107.4 1195.7 L108.7 1195.8 L110.0 1196.0 L111.2 1196.3 L112.5 1196.7 L113.8 1197.2 L115.1 1197.9 L116.4 1198.6 L117.7 1199.5 L119.0 1200.4 L120.3 1201.5 L121.6 1202.5 L122.9 1203.6 L124.1 1204.8 L125.4 1205.9 L126.7 1206.9 L128.0 1207.9 L129.3 1208.8 L130.6 1209.6 L131.9 1210.3 L133.2 1210.9 L134.5 1211.2 L135.7 1211.5 L137.0 1211.6 L138.3 1211.5 L139.6 1211.3 L140.9 1211.0 L142.2 1210.6 L143.5 1210.1 L144.8 1209.6 L146.1 1209.0 L147.3 1208.4 L148.6 1207.7 L149.9 1207.1 L151.2 1206.5 L152.5 1205.9 L153.8 1205.3 L155.1 1204.7 L156.4 1204.2 L157.7 1203.8 L158.9 1203.4 L160.2 1203.0 L161.5 1202.8 L162.8 1202.6 L164.1 1202.5 L165.4 1202.5 L166.7 1202.6 L168.0 1202.8 L169.3 1203.1 L170.5 1203.4 L171.8 1203.8 L173.1 1204.2 L174.4 1204.6 L175.7 1205.0 L177.0 1205.5 L178.3 1205.9 L179.6 1206.3 L180.9 1206.6 L182.1 1206.9 L183.4 1207.1 L184.7 1207.3 L186.0 1207.4 L187.3 1207.4 L188.6 1207.4 L189.9 1207.3 L191.2 1207.1 L192.5 1206.9 L193.8 1206.6 L195.0 1206.3 L196.3 1206.0 L197.6 1205.6 L198.9 1205.3 L200.2 1204.9 L201.5 1204.5 L202.8 1204.1 L204.1 1203.7 L205.4 1203.3 L206.6 1203.0 L207.9 1202.7 L209.2 1202.4 L210.5 1202.1 L211.8 1201.9 L213.1 1201.7 L214.4 1201.5 L215.7 1201.4 L217.0 1201.3 L218.2 1201.2 L219.5 1201.2 L220.8 1201.2 L222.1 1201.2 L223.4 1201.3 L224.7 1201.3 L226.0 1201.4 L227.3 1201.5 L228.6 1201.5 L229.8 1201.6 L231.1 1201.6 L232.4 1201.6 L233.7 1201.6 L235.0 1201.5 L236.3 1201.5 L237.6 1201.4 L238.9 1201.3 L240.2 1201.2 L241.4 1201.1 L242.7 1201.0 L244.0 1200.9 L245.3 1200.8 L246.6 1200.7 L247.9 1200.7 L249.2 1200.7 L250.5 1200.7 L251.8 1200.8 L253.0 1200.8 L254.3 1200.9 L255.6 1201.0 L256.9 1201.1 L258.2 1201.2 L259.5 1201.4 L260.8 1201.5 L262.1 1201.7 L263.4 1201.8 L264.6 1201.9 L265.9 1202.1 L267.2 1202.2 L268.5 1202.3 L269.8 1202.4 L271.1 1202.4 L272.4 1202.5 L273.7 1202.5 L275.0 1202.4 L276.2 1202.3 L277.5 1202.2 L278.8 1202.0 L280.1 1201.7 L281.4 1201.5 L282.7 1201.2 L284.0 1200.9 L285.3 1200.6 L286.6 1200.3 L287.9 1200.0 L289.1 1199.8 L290.4 1199.6 L291.7 1199.5 L293.0 1199.5 L294.3 1199.5 L295.6 1199.6 L296.9 1199.7 L298.2 1199.9 L299.5 1200.2 L300.7 1200.5 L302.0 1200.8 L303.3 1201.2 L304.6 1201.6 L305.9 1202.0 L307.2 1202.5 L308.5 1202.9 L309.8 1203.3 L311.1 1203.8 L312.3 1204.2 L313.6 1204.7 L314.9 1205.2 L316.2 1205.7 L317.5 1206.2 L318.8 1206.7 L320.1 1207.2 L321.4 1207.7 L322.7 1208.3 L323.9 1208.8 L325.2 1209.4 L326.5 1209.9 L327.8 1210.5 L329.1 1211.0 L330.4 1211.4 L331.7 1211.8 L333.0 1212.2 L334.3 1212.5 L335.5 1212.7 L336.8 1212.8 L338.1 1212.8 L339.4 1212.7 L340.7 1212.5 L342.0 1212.3 L343.3 1211.9 L344.6 1211.5 L345.9 1211.0 L347.1 1210.5 L348.4 1210.0 L349.7 1209.4 L351.0 1208.9 L352.3 1208.4 L353.6 1208.0 L354.9 1207.7 L356.2 1207.4 L357.5 1207.3 L358.8 1207.2 L360.0 1207.2 L361.3 1207.3 L362.6 1207.4 L363.9 1207.5 L365.2 1207.7 L366.5 1207.8 L367.8 1207.8 L369.1 1207.8 L370.4 1207.7 L371.6 1207.6 L372.9 1207.3 L374.2 1207.0 L375.5 1206.5 L376.8 1206.1 L378.1 1205.6 L379.4 1205.0 L380.7 1204.5 L382.0 1204.0 L383.2 1203.6 L384.5 1203.2 L385.8 1202.8 L387.1 1202.5 L388.4 1202.3 L389.7 1202.2 L391.0 1202.1 L392.3 1202.0 L393.6 1202.0 L394.8 1202.0 L396.1 1202.1 L397.4 1202.1 L398.7 1202.2"/>
+  <text class="sub" x="62" y="1208" text-anchor="end">channel 3</text>
+  <path class="grid" d="M70 1258.0 H400"/>
+  <path class="thin" d="M70.0 1256.8 L71.3 1256.3 L72.6 1255.8 L73.9 1255.4 L75.2 1255.0 L76.4 1254.7 L77.7 1254.4 L79.0 1254.2 L80.3 1254.0 L81.6 1253.9 L82.9 1253.9 L84.2 1253.9 L85.5 1253.9 L86.8 1254.1 L88.0 1254.2 L89.3 1254.4 L90.6 1254.7 L91.9 1254.9 L93.2 1255.2 L94.5 1255.5 L95.8 1255.7 L97.1 1256.0 L98.4 1256.2 L99.6 1256.4 L100.9 1256.5 L102.2 1256.6 L103.5 1256.7 L104.8 1256.8 L106.1 1256.8 L107.4 1256.8 L108.7 1256.8 L110.0 1256.8 L111.2 1256.7 L112.5 1256.6 L113.8 1256.5 L115.1 1256.4 L116.4 1256.2 L117.7 1256.0 L119.0 1255.8 L120.3 1255.6 L121.6 1255.3 L122.9 1255.1 L124.1 1254.8 L125.4 1254.6 L126.7 1254.4 L128.0 1254.3 L129.3 1254.1 L130.6 1254.1 L131.9 1254.1 L133.2 1254.2 L134.5 1254.3 L135.7 1254.6 L137.0 1254.9 L138.3 1255.3 L139.6 1255.7 L140.9 1256.3 L142.2 1256.9 L143.5 1257.5 L144.8 1258.2 L146.1 1258.9 L147.3 1259.7 L148.6 1260.5 L149.9 1261.3 L151.2 1262.0 L152.5 1262.8 L153.8 1263.5 L155.1 1264.2 L156.4 1264.8 L157.7 1265.4 L158.9 1265.8 L160.2 1266.2 L161.5 1266.5 L162.8 1266.7 L164.1 1266.7 L165.4 1266.7 L166.7 1266.5 L168.0 1266.3 L169.3 1266.0 L170.5 1265.6 L171.8 1265.2 L173.1 1264.7 L174.4 1264.1 L175.7 1263.6 L177.0 1263.0 L178.3 1262.5 L179.6 1262.0 L180.9 1261.5 L182.1 1261.0 L183.4 1260.6 L184.7 1260.3 L186.0 1260.0 L187.3 1259.8 L188.6 1259.6 L189.9 1259.5 L191.2 1259.5 L192.5 1259.5 L193.8 1259.6 L195.0 1259.8 L196.3 1260.0 L197.6 1260.2 L198.9 1260.5 L200.2 1260.8 L201.5 1261.1 L202.8 1261.3 L204.1 1261.6 L205.4 1261.7 L206.6 1261.9 L207.9 1261.9 L209.2 1261.9 L210.5 1261.7 L211.8 1261.5 L213.1 1261.2 L214.4 1260.8 L215.7 1260.3 L217.0 1259.7 L218.2 1259.1 L219.5 1258.5 L220.8 1257.9 L222.1 1257.3 L223.4 1256.8 L224.7 1256.3 L226.0 1256.0 L227.3 1255.7 L228.6 1255.5 L229.8 1255.4 L231.1 1255.4 L232.4 1255.5 L233.7 1255.7 L235.0 1255.9 L236.3 1256.3 L237.6 1256.6 L238.9 1257.0 L240.2 1257.4 L241.4 1257.7 L242.7 1258.0 L244.0 1258.3 L245.3 1258.4 L246.6 1258.5 L247.9 1258.4 L249.2 1258.3 L250.5 1258.0 L251.8 1257.6 L253.0 1257.0 L254.3 1256.4 L255.6 1255.6 L256.9 1254.8 L258.2 1253.8 L259.5 1252.9 L260.8 1251.9 L262.1 1250.9 L263.4 1249.9 L264.6 1249.0 L265.9 1248.2 L267.2 1247.4 L268.5 1246.8 L269.8 1246.3 L271.1 1246.0 L272.4 1245.8 L273.7 1245.7 L275.0 1245.8 L276.2 1246.0 L277.5 1246.3 L278.8 1246.7 L280.1 1247.2 L281.4 1247.7 L282.7 1248.2 L284.0 1248.7 L285.3 1249.1 L286.6 1249.5 L287.9 1249.8 L289.1 1250.1 L290.4 1250.2 L291.7 1250.3 L293.0 1250.3 L294.3 1250.2 L295.6 1250.0 L296.9 1249.9 L298.2 1249.7 L299.5 1249.5 L300.7 1249.4 L302.0 1249.3 L303.3 1249.4 L304.6 1249.5 L305.9 1249.7 L307.2 1250.0 L308.5 1250.5 L309.8 1251.1 L311.1 1251.9 L312.3 1252.8 L313.6 1253.7 L314.9 1254.8 L316.2 1255.9 L317.5 1257.1 L318.8 1258.4 L320.1 1259.6 L321.4 1260.9 L322.7 1262.1 L323.9 1263.3 L325.2 1264.4 L326.5 1265.4 L327.8 1266.3 L329.1 1267.1 L330.4 1267.7 L331.7 1268.2 L333.0 1268.6 L334.3 1268.7 L335.5 1268.7 L336.8 1268.6 L338.1 1268.3 L339.4 1267.9 L340.7 1267.3 L342.0 1266.7 L343.3 1266.0 L344.6 1265.3 L345.9 1264.5 L347.1 1263.7 L348.4 1263.0 L349.7 1262.3 L351.0 1261.7 L352.3 1261.2 L353.6 1260.8 L354.9 1260.5 L356.2 1260.3 L357.5 1260.3 L358.8 1260.3 L360.0 1260.4 L361.3 1260.6 L362.6 1260.9 L363.9 1261.2 L365.2 1261.6 L366.5 1262.0 L367.8 1262.4 L369.1 1262.8 L370.4 1263.2 L371.6 1263.6 L372.9 1263.9 L374.2 1264.2 L375.5 1264.5 L376.8 1264.6 L378.1 1264.7 L379.4 1264.8 L380.7 1264.7 L382.0 1264.5 L383.2 1264.3 L384.5 1263.9 L385.8 1263.5 L387.1 1263.0 L388.4 1262.5 L389.7 1261.9 L391.0 1261.2 L392.3 1260.6 L393.6 1259.9 L394.8 1259.2 L396.1 1258.6 L397.4 1257.9 L398.7 1257.3"/>
+  <text class="sub" x="62" y="1262" text-anchor="end">channel 4</text>
+  <path class="axis" d="M70 1280 H400"/>
+  <path class="axis" d="M70.0 1280 v5"/>
+  <text class="sub" x="70.0" y="1298" text-anchor="middle">-0.5</text>
+  <path class="axis" d="M235.0 1280 v5"/>
+  <text class="sub" x="235.0" y="1298" text-anchor="middle">0</text>
+  <path class="axis" d="M400.0 1280 v5"/>
+  <text class="sub" x="400.0" y="1298" text-anchor="middle">0.5</text>
+  <text class="sub" x="235.0" y="1314" text-anchor="middle">trial shift τ [turns]</text>
+  <path class="dash" d="M274.6 1074 V1280"/>
+  <text class="sub" x="235" y="1330" text-anchor="middle">… and 28 more: each curve is its channel’s C(τ), in units of its noise</text>
+  <path class="line" marker-end="url(#ar-wf)" d="M408 1180 H488"/>
+  <text class="sub" x="448" y="1172" text-anchor="middle">add all 32</text>
+  <path class="axis" d="M500 1270 H830"/>
+  <path class="axis" d="M500 1094 V1270"/>
+  <path class="axis" d="M500.0 1270 v5"/>
+  <text class="sub" x="500.0" y="1288" text-anchor="middle">-0.5</text>
+  <path class="axis" d="M665.0 1270 v5"/>
+  <text class="sub" x="665.0" y="1288" text-anchor="middle">0</text>
+  <path class="axis" d="M830.0 1270 v5"/>
+  <text class="sub" x="830.0" y="1288" text-anchor="middle">0.5</text>
+  <path class="axis" d="M500 1220.7 h-5"/>
+  <text class="sub" x="492" y="1224.7" text-anchor="end">0</text>
+  <path class="axis" d="M500 1150.3 h-5"/>
+  <text class="sub" x="492" y="1154.3" text-anchor="end">5</text>
+  <text class="sub" x="665.0" y="1304" text-anchor="middle">trial shift τ [turns]</text>
+  <text class="sub" x="500" y="1086" text-anchor="start">N(τ) / √D of all 32 channels, in units of its noise</text>
+  <path class="grid" d="M500 1220.7 H830"/>
+  <path class="dash" d="M704.6 1094 V1270"/>
+  <path class="s1" d="M500.0 1215.0 L501.3 1212.4 L502.6 1209.7 L503.9 1207.0 L505.2 1204.2 L506.4 1201.5 L507.7 1198.8 L509.0 1196.2 L510.3 1193.8 L511.6 1191.5 L512.9 1189.5 L514.2 1187.6 L515.5 1185.9 L516.8 1184.5 L518.0 1183.2 L519.3 1182.1 L520.6 1181.3 L521.9 1180.5 L523.2 1180.0 L524.5 1179.6 L525.8 1179.3 L527.1 1179.2 L528.4 1179.3 L529.6 1179.5 L530.9 1180.0 L532.2 1180.7 L533.5 1181.6 L534.8 1182.8 L536.1 1184.2 L537.4 1185.9 L538.7 1187.9 L540.0 1190.2 L541.2 1192.8 L542.5 1195.5 L543.8 1198.5 L545.1 1201.7 L546.4 1205.1 L547.7 1208.5 L549.0 1211.9 L550.3 1215.4 L551.6 1218.8 L552.9 1222.0 L554.1 1225.1 L555.4 1228.0 L556.7 1230.5 L558.0 1232.8 L559.3 1234.7 L560.6 1236.2 L561.9 1237.3 L563.2 1238.1 L564.5 1238.6 L565.7 1238.7 L567.0 1238.6 L568.3 1238.3 L569.6 1237.9 L570.9 1237.3 L572.2 1236.8 L573.5 1236.3 L574.8 1235.9 L576.1 1235.6 L577.3 1235.4 L578.6 1235.5 L579.9 1235.7 L581.2 1236.2 L582.5 1236.8 L583.8 1237.5 L585.1 1238.3 L586.4 1239.3 L587.7 1240.2 L588.9 1241.2 L590.2 1242.1 L591.5 1243.0 L592.8 1243.8 L594.1 1244.6 L595.4 1245.2 L596.7 1245.7 L598.0 1246.2 L599.3 1246.5 L600.5 1246.8 L601.8 1247.0 L603.1 1247.2 L604.4 1247.4 L605.7 1247.6 L607.0 1247.9 L608.3 1248.2 L609.6 1248.6 L610.9 1249.1 L612.1 1249.7 L613.4 1250.4 L614.7 1251.2 L616.0 1252.2 L617.3 1253.1 L618.6 1254.2 L619.9 1255.3 L621.2 1256.3 L622.5 1257.4 L623.8 1258.3 L625.0 1259.1 L626.3 1259.8 L627.6 1260.4 L628.9 1260.7 L630.2 1260.9 L631.5 1260.8 L632.8 1260.5 L634.1 1260.1 L635.4 1259.5 L636.6 1258.7 L637.9 1257.7 L639.2 1256.7 L640.5 1255.5 L641.8 1254.3 L643.1 1253.0 L644.4 1251.7 L645.7 1250.3 L647.0 1248.8 L648.2 1247.3 L649.5 1245.8 L650.8 1244.2 L652.1 1242.6 L653.4 1241.0 L654.7 1239.3 L656.0 1237.6 L657.3 1235.8 L658.6 1234.1 L659.8 1232.3 L661.1 1230.4 L662.4 1228.6 L663.7 1226.8 L665.0 1225.0 L666.3 1223.1 L667.6 1221.3 L668.9 1219.4 L670.2 1217.6 L671.4 1215.7 L672.7 1213.7 L674.0 1211.7 L675.3 1209.6 L676.6 1207.3 L677.9 1204.8 L679.2 1202.2 L680.5 1199.4 L681.8 1196.3 L683.0 1192.9 L684.3 1189.3 L685.6 1185.5 L686.9 1181.3 L688.2 1177.0 L689.5 1172.4 L690.8 1167.7 L692.1 1162.9 L693.4 1158.0 L694.6 1153.2 L695.9 1148.6 L697.2 1144.2 L698.5 1140.0 L699.8 1136.3 L701.1 1133.1 L702.4 1130.4 L703.7 1128.4 L705.0 1127.2 L706.2 1126.6 L707.5 1126.9 L708.8 1128.0 L710.1 1129.9 L711.4 1132.5 L712.7 1135.8 L714.0 1139.8 L715.3 1144.4 L716.6 1149.4 L717.9 1154.8 L719.1 1160.5 L720.4 1166.4 L721.7 1172.3 L723.0 1178.1 L724.3 1183.9 L725.6 1189.5 L726.9 1194.9 L728.2 1200.0 L729.5 1204.9 L730.7 1209.5 L732.0 1213.8 L733.3 1217.9 L734.6 1221.7 L735.9 1225.2 L737.2 1228.5 L738.5 1231.6 L739.8 1234.5 L741.1 1237.1 L742.3 1239.5 L743.6 1241.7 L744.9 1243.7 L746.2 1245.4 L747.5 1247.0 L748.8 1248.3 L750.1 1249.4 L751.4 1250.3 L752.7 1251.1 L753.9 1251.6 L755.2 1252.0 L756.5 1252.3 L757.8 1252.4 L759.1 1252.4 L760.4 1252.3 L761.7 1252.0 L763.0 1251.7 L764.3 1251.2 L765.5 1250.7 L766.8 1250.1 L768.1 1249.5 L769.4 1248.8 L770.7 1248.2 L772.0 1247.6 L773.3 1247.0 L774.6 1246.5 L775.9 1246.1 L777.1 1245.8 L778.4 1245.5 L779.7 1245.4 L781.0 1245.4 L782.3 1245.5 L783.6 1245.6 L784.9 1245.8 L786.2 1245.9 L787.5 1246.1 L788.8 1246.3 L790.0 1246.4 L791.3 1246.4 L792.6 1246.3 L793.9 1246.2 L795.2 1245.9 L796.5 1245.5 L797.8 1245.0 L799.1 1244.4 L800.4 1243.7 L801.6 1242.9 L802.9 1242.0 L804.2 1241.1 L805.5 1240.1 L806.8 1239.2 L808.1 1238.2 L809.4 1237.2 L810.7 1236.2 L812.0 1235.3 L813.2 1234.4 L814.5 1233.4 L815.8 1232.5 L817.1 1231.5 L818.4 1230.5 L819.7 1229.4 L821.0 1228.2 L822.3 1226.8 L823.6 1225.3 L824.8 1223.6 L826.1 1221.7 L827.4 1219.6 L828.7 1217.4"/>
+  <text class="sub" x="712.6" y="1262">the true shift</text>
+  <text class="sub" x="712.6" y="1130.6">peak 6.7, at the pulse</text>
+</svg>
+<figcaption><b>Figure 8.5.</b> (a) The three sources of a bin's variance and the code that carries them. Green: computed by the
+processing from what the observer knows or measures. Purple: set by the receiver and the sky, and read from the profile. The dashed arrow is
+the iteration of the fit. (b) A computed example with three channels and one pulse (a toy brightness, so that the pulse shows). Grey line:
+the profile with noise drawn at the variance of panel a. Blue: the pulse. Strip: the weight of each bin, darker for more. The weighted fit
+reaches an SNR of 15.6, against 10.8 for the equal-weight sum and 13.0 for the clean channel alone. (c) A second
+computed example: 32 equal channels, each holding the pulse at an SNR of 1.3. Left: the weighted correlation of four of them with the
+template, against the trial shift. Right: all 32 added. Dashed: the true shift. In 5 of the 32 channels the highest point of the
+channel's own curve lies at the pulse; the sum peaks there at 6.7.</figcaption>
+</figure>
+
 <h2 id="template">8.7 The template</h2>
 <p>For the simulated pulsar, <code>main.m</code> uses <code>gaussianTemplate(nBin, ephem.profileFWHM)</code>: a periodic Gaussian, peak 1 at bin 1 (images at −2…+2
 turns summed). <code>estimateTOA</code> accepts any [NBin × 1] profile with phase 0 at bin 1, so real pulsars need only a different
@@ -649,7 +897,7 @@ bars come out too small. <code>estimateTOA</code> therefore warns (<code>estimat
 <var>r</var> = max(binDt·<var>f</var>₀, 1/NBin) is more than 1/10 of the template width <var>w</var>, and returns both, in
 <code>info.binResolution</code> and <code>info.templateWidth</code>. The width comes from the template's harmonics, over the harmonics that
 the fit uses:</p>
-<div class="eq"><span class="label">(8.16)</span>\[ w = \frac{\sqrt{3\ln 2}}{\pi\,k_t} \approx \frac{0.459}{k_t}, \qquad k_t^2 = \frac{\sum_k k^4 |S_k|^2}{\sum_k k^2 |S_k|^2} \]</div>
+<div class="eq"><span class="label">(8.17)</span>\[ w = \frac{\sqrt{3\ln 2}}{\pi\,k_t} \approx \frac{0.459}{k_t}, \qquad k_t^2 = \frac{\sum_k k^4 |S_k|^2}{\sum_k k^2 |S_k|^2} \]</div>
 <p>This width is the right measure because of what averaging does to each harmonic. Averaging over <var>r</var> turns multiplies harmonic <var>k</var> by sin(π<var>kr</var>)/(π<var>kr</var>) ≈ 1 − (π<var>kr</var>)²/6, and the
 fit weights harmonic <var>k</var> by <var>k</var>²|<var>S<sub>k</sub></var>|², so the model error grows as (π<var>r k<sub>t</sub></var>)²/6. For a
 Gaussian, <var>w</var> is exactly its FWHM, so the measurements below, made with the Gaussian pulse before this definition, hold unchanged.
@@ -708,7 +956,7 @@ of equal weighting's.</p>
 the fitted model, never from the truth.</li>
 <li>χ² above 2 flags profiles that are not template-shaped; <code>pChi2</code> reports smaller noise-model errors without dropping
 TOAs.</li>
-<li>On the channel path one shift and one amplitude are fitted to all channels by weighted least squares (Eq. 8.14), with sandwich error
+<li>On the channel path one shift and one amplitude are fitted to all channels by weighted least squares (Eq. 8.15), with sandwich error
 bars; the inverse-variance weights also notch out narrowband RFI.</li>
 </ul></div>
 <p>A TOA is only useful if the pulse is really there. The next page, <a href="detection.html">detection and good TOAs</a>, decides

@@ -58,17 +58,19 @@ scripts' captions match the pages word for word (checked 30 Oct by running every
 | `gen_toaerr.py` | how noise moves the peak of the FFTFIT correlation: the peak and its slope with and without noise, the scatter of the shift against Eq. (8.11) | toa.html (Figure 8.2) |
 | `gen_chi2.py` | reduced χ² distribution, measured cases, threshold 2 (needs scipy) | toa.html (Figure 8.3) |
 | `gen_chanweights.py` | expected channel weights of the optimal fit with the illustrative RFI | toa.html (Figure 8.4) |
+| `gen_weightflow.py` | where the weight of a profile bin comes from (filter, mask, fold, level) what the weights do for three channels, and how the weighted correlations of 32 weak channels add into one peak (two computed examples) | toa.html (Figure 8.5) |
 | `gen_rice.py` | detection thresholds vs PFA: known, unknown (Rice), naive counts (needs scipy) | detection.html (Figure D.1) |
 | `gen_pd.py` | detection probability vs SNR and the measured good-TOA fractions (needs scipy) | detection.html (Figure D.4) |
 | `gen_qq.py` | reading validateTOA: Q-Q plots, uncertainty of the rms ratio (illustrative; needs scipy) | validation.html (Figure 9.2) |
 | `gen_excision.py` | one channel through detectRFI, blanking, dedispersion, W | excision.html (Figure E.3) |
 | `gen_fold.py` | folding in three steps | fold.html (Figure 7.1) |
 | `gen_toa.py` | FFTFIT: profile, cross-correlation, weights | toa.html (Figure 8.1) |
-| `gen_navsignal.py` | the navigation signal: one day of simulated B0329+54 TOAs and 30 days by hour angle against the 193 µs daily sine (reads `data/scenario/scenario_B0329_array3m2_clean_30d_motion_perfect.mat`, the design point of 23 Nov 2026, local only; needs scipy) | navigation.html (Figure 10.1) |
-| `gen_navship.py` | the ship: one ship's drift (truth against the smoothed filter, east and north); the track errors of eight ships, dead reckoning against both starts (reads `data/scenario/ship_14d_nominal*.mat`, the archived ship runs of 22 Oct 2026 at the nominal design point of the 0.61 m² receiver, local only; needs scipy) | navigation.html (Figures 10.5, 10.6) |
-| `gen_navfit.py` | navFit converging: the east offset fitted to the first N of 100 days (reads `data/scenario/scenario_B0329_array3m2_clean_100d_motion_perfect.mat`, the design point of 23 Nov 2026, local only; needs scipy) | navigation.html (Figure 10.3) |
-| `gen_navavg.py` | a TOA is a time-average: the daily signal of a 100 km offset, a 10 h TOA and a two-pass TOA against one time per TOA | navigation.html (Figure 10.2) |
-| `gen_navplan.py` | the planning study: the polar error with a crystal clock per pulsar set, 30 and 100 days (logged numbers of 23 Nov 2026, the design point "array3m2") | navigation.html (Figure 10.4) |
+| `gen_navlos.py` | from a residual to a position: the offset along the line of sight, the same offset at four hour angles with the residual of the east, radial and polar components over a day (100 km, B0329+54), and the two routes to the component along the axis | navigation.html (Figure 10.1) |
+| `gen_navsignal.py` | the navigation signal: one day of simulated B0329+54 TOAs and 30 days by hour angle against the 193 µs daily sine (reads `data/scenario/scenario_B0329_array3m2_clean_30d_motion_perfect.mat`, the design point of 23 Nov 2026, local only; needs scipy) | navigation.html (Figure 10.2) |
+| `gen_navship.py` | the ship: one ship's drift (truth against the smoothed filter, east and north); the track errors of eight ships, dead reckoning against both starts (reads `data/scenario/ship_14d_nominal*.mat`, the archived ship runs of 22 Oct 2026 at the nominal design point of the 0.61 m² receiver, local only; needs scipy) | navigation.html (Figures 10.6, 10.7) |
+| `gen_navfit.py` | navFit converging: the east offset fitted to the first N of 100 days (reads `data/scenario/scenario_B0329_array3m2_clean_100d_motion_perfect.mat`, the design point of 23 Nov 2026, local only; needs scipy) | navigation.html (Figure 10.4) |
+| `gen_navavg.py` | a TOA is a time-average: the daily signal of a 100 km offset, a 10 h TOA and a two-pass TOA against one time per TOA | navigation.html (Figure 10.3) |
+| `gen_navplan.py` | the planning study: the polar error with a crystal clock per pulsar set, 30 and 100 days (logged numbers of 23 Nov 2026, the design point "array3m2") | navigation.html (Figure 10.5) |
 | `gen_det.py` | T0 and Tmax under H0 / H1 (simulated, ~1 min) | detection.html (Figure D.2) |
 | `gen_results.py` | phase D sweep and threshold sweep | results.html (Figure 2) |
 | `gen_simvschain.py` | fast simulator vs voltage chain: median σ and P_D against ρ (C2) | simulator.html (Figure F.3) |

@@ -15,7 +15,8 @@ their parameters from <code>pipelineParams.m</code> and must be run with MATLAB'
 
 <p><code>main.m</code> runs the pipeline once and compares its TOAs with the truth. One run cannot show whether the error bars are
 honest (the 8–9 TOAs of 0.1 s at DM 5, or 15 of 0.2 s at DM 25, say little), so the experiments repeat the same stages many times, each time changing one thing on purpose: the
-noise, the pulsar, the signal strength or the interference. Each experiment answers one question.</p>
+noise, the pulsar, the signal strength or the interference. Each experiment answers one question. To run a case of your own,
+start at the <a href="#guide">guide</a> below the overview.</p>
 
 <div class="table-wrap"><table>
 <tr><th>Script</th><th>Question it answers</th><th>Files</th><th>Cost (measured at L = 0.1 s, DM 5; about twice at the 0.2 s default since 20 Oct)</th></tr>
@@ -162,6 +163,125 @@ Separate folders keep main's files untouched.</p></div>
 <p>Scripts and tests that share files corrupt each other's data when run in parallel. Examples are <code>data/chan/</code>, and for the
 unit tests <code>data/test/chan/</code>. An overlapping run once gave noise 72× the radiometer value
 (<a href="lessons.html">bugs and lessons</a> #11). <code>main.m</code> next to a test session is safe, because the tests read only <code>data/test/</code>.</p></div>
+
+<h2 id="guide">Guide: running your own case</h2>
+<p>The project has two simulators, and a case of your own goes through one of them. The voltage chain in <code>main.m</code> simulates
+every sample and runs the real processing on it. The fast simulator in <code>runScenario.m</code> draws the folded profiles directly,
+with the same noise statistics. Both end in <code>foldToTOA</code>, so their TOAs pass the same fit and the same quality check. The
+question decides which one to use:</p>
+<div class="table-wrap"><table>
+<tr><th></th><th>Voltage chain, <code>main.m</code></th><th>Fast simulator, <code>runScenario.m</code></th></tr>
+<tr><td>What it simulates</td><td>every voltage sample, through the real processing</td><td>folded profiles, with the same noise statistics</td></tr>
+<tr><td>Signal length</td><td>fractions of a second</td><td>days to months</td></tr>
+<tr><td>Signal strength</td><td>a bright test pulsar, about −5 dB</td><td>a real pulsar, −38 to −55 dB at the three design points</td></tr>
+<tr><td>Use it to</td><td>check the processing itself: dedispersion, RFI excision, the fold, the fit</td><td>get TOA budgets and
+navigation results for a real pulsar and array</td></tr>
+<tr><td>Cost</td><td>about 72 GB of files per second of signal</td><td>minutes per 30-day case, small result files</td></tr>
+</table></div>
+
+<h3 id="guide-main">The voltage chain: <code>main.m</code></h3>
+<p>All physical and processing settings are in <code>pipelineParams.m</code>. <code>main.m</code> holds only the stage switches and the
+plot switches. A run takes four steps.</p>
+<ol>
+<li>Set the case in <code>pipelineParams.m</code>.
+<div class="table-wrap"><table>
+<tr><th>Group</th><th>Variables</th><th>Note</th></tr>
+<tr><td>Pulsar</td><td><code>T</code>, <code>dutycycle</code> or <code>profileComponents</code>, <code>DM</code>, <code>seed</code></td><td>The
+period must be much shorter than <code>L</code>. DM 25 is the tested default.</td></tr>
+<tr><td>Length</td><td><code>L</code></td><td>The default of 0.2 s writes about 14.5 GB.</td></tr>
+<tr><td>Noise</td><td><code>snrDB</code>, <code>noiseSeed</code></td><td><code>snrDB</code> is the pulse peak over the receiver noise. <code>Inf</code>
+gives no noise.</td></tr>
+<tr><td>Interference</td><td><code>rfiOn</code>, <code>rfiList</code>, <code>rfiSelect</code></td><td>The list is <code>'illustrative'</code>
+(5 sources) or <code>'realistic'</code> (16 sources).</td></tr>
+<tr><td>Processing</td><td><code>frontEnd</code>, <code>subintPeriods</code>, <code>nBin</code>, <code>weighting</code>,
+<code>excision</code>, <code>noiseCal</code></td><td><code>'channels'</code> is the default front end. <code>'fullband'</code> is the reference
+path, with more check plots.</td></tr>
+</table></div></li>
+<li>Check three limits.
+<ul>
+<li>Dispersion against length. The sweep across 1.2–1.6 GHz is about 1.26 ms × DM, so 31.5 ms at DM 25. The last sweep of the file is
+incomplete, so the usable length is about <code>L</code> minus the sweep.</li>
+<li>Brightness against the sub-int length. Each sub-int needs an SNR of about 7 for a usable TOA. For the default 10 ms pulsar the SNR
+per turn is about 373 ρ, with ρ the linear value of <code>snrDB</code>. One turn is enough at −5 dB, and −20 dB needs about four.</li>
+<li>Bright pulsars against excision. Above −5 dB, set <code>excision = false</code>. Otherwise <code>detectRFI</code> flags the pulse
+itself, and <code>main</code> warns with <code>main:brightExcision</code> (<a href="excision.html#limits">excision limits</a>).</li>
+</ul></li>
+<li>Set the stage switches in <code>main.m</code>. Only the stages after a change need to run, and the sky stage is by far the slowest.
+<div class="table-wrap"><table>
+<tr><th>What changed</th><th>Stages to run (<code>runStage.*</code>)</th></tr>
+<tr><td>the pulsar, DM, length or seed</td><td><code>sky</code>, <code>receiver</code>, <code>process</code>, <code>toa</code></td></tr>
+<tr><td><code>snrDB</code>, the RFI or the noise seed</td><td><code>receiver</code>, <code>process</code>, <code>toa</code></td></tr>
+<tr><td>a processing setting</td><td><code>process</code>, <code>toa</code></td></tr>
+<tr><td>only the template or the weighting</td><td><code>toa</code></td></tr>
+</table></div>
+A skipped stage reloads its files. When they were made with other parameters, <code>main</code> warns with <code>main:stale</code> and
+names the parameter.</li>
+<li>Run it, with MATLAB's current folder set to <code>PulsarSimMatlab</code>, and read the output.
+<pre><code>main</code></pre>
+The first line is the disk estimate. <code>addNoiseAndRFI</code> prints what the chosen <code>snrDB</code> means: the expected SNR per
+pulse and the expected TOA error. <code>foldToTOA</code> prints how many fitted TOAs are good. <code>validateTOA</code> compares the TOAs
+with the truth: the ratio of the measured scatter to the predicted error should be near 1, the reduced χ² near 1, and about 68 % of the
+TOAs within one error bar. The reference numbers of the default case are in the <a href="#main">section on <code>main.m</code></a>.</li>
+</ol>
+
+<h3 id="guide-fast">The fast simulator: <code>runScenario.m</code></h3>
+<p>The settings of a scenario are at the top of <code>runScenario.m</code> itself. The script reads the channel settings and the RFI
+profiles from <code>data/rfi/profile/</code>, which <code>runRFIProfile.m</code> makes. A run takes four steps as well.</p>
+<ol>
+<li>Choose the case.
+<div class="table-wrap"><table>
+<tr><th>Variable</th><th>Choices</th><th>Default</th></tr>
+<tr><td><code>pulsars</code></td><td><code>"B0329"</code> (from 52° N), <code>"J0437"</code> (from 30° S)</td><td>both</td></tr>
+<tr><td><code>fluxes</code></td><td>the design point: <code>"array3m2"</code>, <code>"nominal"</code>, <code>"worst"</code>
+(<a href="#scenario">table below</a>)</td><td><code>"array3m2"</code></td></tr>
+<tr><td><code>variants</code></td><td><code>"clean"</code>, <code>"rfi"</code>, <code>"rfiCal"</code>, <code>"rfiCalScint"</code>,
+<code>"rfiCalScintFixed"</code></td><td><code>"clean"</code></td></tr>
+<tr><td><code>nDays</code></td><td>simulated days</td><td>30</td></tr>
+<tr><td><code>overwrite</code></td><td>rerun a case whose result file exists</td><td><code>false</code></td></tr>
+<tr><td><code>motion.on</code></td><td>a true site that differs from the assumed one</td><td><code>false</code></td></tr>
+</table></div>
+The variants add realism one step at a time: receiver noise only, then the realistic RFI, then the per-channel noise calibration, then
+scintillation.</li>
+<li>For an array or a pulsar that is not in the script, add it.
+<ul>
+<li>A new design point is one entry in <code>sefd</code> and one in <code>chanSel</code>, under the same name, with that name in
+<code>fluxes</code>. The SEFD in Jy is 2761 divided by the sensitivity A<sub>eff</sub>/T<sub>sys</sub> in m²/K.</li>
+<li>A new pulsar is one <code>psr.&lt;name&gt;</code> entry like the two that exist, with its spin frequency, sky position, site
+latitude and longitude, profile components, flux at 1.4 GHz, phase bins and sub-int length, and its name in <code>pulsars</code>. The
+script stops with <code>runScenario:visible</code> when the pulsar never rises above 20° at that latitude.</li>
+</ul></li>
+<li>Run it and read the table it prints, one line per case.
+<pre><code>runScenario</code></pre>
+<div class="table-wrap"><table>
+<tr><th>Column</th><th>Meaning</th><th>Healthy value</th></tr>
+<tr><td>TOAs/day</td><td>good TOAs per day</td><td></td></tr>
+<tr><td>hours</td><td>data per TOA: the median and the 10–90 % range</td><td></td></tr>
+<tr><td>sigma, c·sigma</td><td>the median TOA error, in µs and in km</td><td></td></tr>
+<tr><td>std z</td><td>the scatter of (TOA − truth) divided by the stated error</td><td>near 1</td></tr>
+<tr><td>chi2, pChi2&lt;.05</td><td>the fit quality: the mean reduced χ² and the fraction of TOAs that fail its probability check</td><td>near 1 and
+near 5 %</td></tr>
+<tr><td>sigma·sqrt(h)</td><td>the figure of merit in µs·√h: the TOA error scaled to one hour of data</td><td>lower is better</td></tr>
+</table></div>
+The results are saved as <code>data/scenario/scenario_&lt;pulsar&gt;_&lt;flux&gt;_&lt;variant&gt;_&lt;n&gt;d.mat</code>. The numbers of
+the default runs are on the <a href="scenario.html#simulated">scenario page</a>.</li>
+<li>For a position, set <code>pulsars = "B0329"</code> and <code>motion.on = true</code>, and run <code>runScenario</code> again. The true site
+then lies 100 km east of the assumed one (<code>motion.offsetENU</code>), with a perfect clock or an SDR's
+(<code>motion.clock</code>). Then fit the site from the saved TOAs:
+<pre><code>run('tests/expNavFit.m')</code></pre>
+It prints the estimated offset with its error against the truth.</li>
+</ol>
+<div class="callout warn"><span class="ttl">Three traps of the fast simulator</span>
+<p>With <code>overwrite = false</code> a case whose result file exists is skipped, and its saved result is printed. The file name holds
+only the pulsar, the design point, the variant and the days. After any other change, such as an SEFD value or the site offset, set
+<code>overwrite = true</code>.</p>
+<p>Above an SNR of about 50 per TOA the <code>pChi2</code> alarm rings for every TOA, because the fit assumes the same pulse in every
+channel and the band edges hold less (<a href="roadmap.html#item3">roadmap, item 3</a>). No TOA is lost. A strong-signal run passes the
+channel gains by hand, as <code>'ChannelGain'</code> in the calls of <code>adaptiveSubints</code> and <code>foldToTOA</code>.</p>
+<p>The script follows the pulsar through its whole pass. For the array, whose panel is fixed, that is a what-if on a tracking mount
+(<a href="scenario.html#merit">scenario, R1.2</a>).</p></div>
+<p>Three things are in neither simulator. Both start from an assumed site near the true one, so a site that is not known beforehand
+cannot be found yet. The voltage chain has no motion, because its generator has a fixed period. And the fast simulator holds the pulse
+at one offset per sub-int, so the drift inside a sub-int is not simulated.</p>
 
 <h2 id="main"><code>main.m</code></h2>
 <p>Run control at the top (<code>runStage.*</code>, <code>plots.*</code>, <code>closeFigures</code>), then:</p>

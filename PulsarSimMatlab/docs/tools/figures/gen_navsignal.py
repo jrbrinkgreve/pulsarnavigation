@@ -76,7 +76,7 @@ svg = '''<figure class="scroll">
 <svg class="wide" viewBox="0 0 860 340" role="img" aria-label="Simulated TOA residuals of B0329+54 for a site 100 km east: one day of single TOAs, and all 30 days averaged by hour angle, against the daily sine of 193 microseconds">
   ''' + '\n  '.join(o) + f'''
 </svg>
-<figcaption><b>Figure 10.1.</b> The navigation signal in the simulated data. Left: one day of B0329+54's TOAs for a site 100 km east of the assumed one
+<figcaption><b>Figure 10.2.</b> The navigation signal in the simulated data. Left: one day of B0329+54's TOAs for a site 100 km east of the assumed one
 (grey: the pulsar below 20°). Each TOA's error bar, about {np.median(s):.0f} µs, is four times the signal, a daily sine of 193 µs. Right: all {len(t)} TOAs of
 30 days averaged in 2-hour bins of hour angle, where the sine stands out. Data: the 30-day run of <code>runScenario</code> with
 <code>motion.on</code> at the array's design point, the pulsar followed through its pass: the what-if of a tracking mount (Claude's run, 23 Nov 2026); the constant offset
