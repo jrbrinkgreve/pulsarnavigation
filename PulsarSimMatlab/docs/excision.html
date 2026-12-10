@@ -83,8 +83,10 @@ correctly.</figcaption>
 
 <div class="callout note"><span class="ttl">Worked numbers and measured results at DM 5</span>
 <p>Figure E.3 and the results of Sections E5 to E8 are at DM 5, on 0.1 s of data. The default is DM 25, on 0.2 s. The radar tables of
-Sections E6 and E8 have not been rerun at DM 25. That matters for a radar locked to the pulsar, because the delay between channels sets where
-its leftover lands in pulse phase.</p>
+Sections E6 and E8 were rerun at DM 25 on 0.2 s (Claude's run, 10 December 2026), with two more pulsar levels: −38.0 dB and −44.2 dB, where B0329+54 and J0437−4715 sit at the design point.
+With the default frequency guard of 7 channels the locked radar then leaves a TOA bias of −0.02 µs at −38.0 dB and −0.10 µs at −44.2 dB. At −54 dB it leaves −0.9 µs, against −2.0 µs at DM 5.
+The two differ because the delay between channels sets where the leftover lands in pulse phase. The radar seen only through its sidelobes (Section E8) is still too weak to flag, and its bias is 136 µs at −38.0 dB.
+The periodic mask removes both biases in this rerun as well, but it took the radar's rate for 7600 Hz, 19 times the true 400 Hz, and blanked 3.6 % of the data, against 0.13 % at DM 5. The mask is off by default.</p>
 <div class="table-wrap"><table>
 <tr><th></th><th>DM 5, 0.1 s (these sections)</th><th>DM 25, 0.2 s (default)</th></tr>
 <tr><td>Filter's reach in one channel</td><td>130–310 samples</td><td>660–1560 samples</td></tr>
@@ -745,7 +747,7 @@ pulse per turn then lands on the flank of the pulsar's pulse, one Gaussian width
 timing. The leftover <var>L</var> is the folded radar power over the noise baseline, from a radar run minus a reference run with the same
 noise. The TOA bias at weaker pulsar strengths follows from noise-free folds, ρ·template + <var>L</var>, fitted with the optimal
 estimator. The run tabulates the bias down to −54 dB, the weak-signal target until 23 November 2026. The pulsars of the array's design
-point are brighter, B0329+54 at −38.0 dB and J0437−4715 at −44.2 dB, and the run has no column at those levels.</p>
+point are brighter, B0329+54 at −38.0 dB and J0437−4715 at −44.2 dB. The table below, at DM 5, has no column at those levels. The rerun at DM 25 has them, and the note at the top of this page gives its result.</p>
 <div class="table-wrap"><table>
 <tr><th rowspan="2">Radar</th><th rowspan="2">Excision</th><th rowspan="2">Blanked</th><th rowspan="2"><var>L</var> max</th><th colspan="4">TOA bias [µs] with the pulsar at</th><th rowspan="2">1 µs bias at</th></tr>
 <tr><th>−20 dB</th><th>−30 dB</th><th>−40 dB</th><th>−54 dB</th></tr>

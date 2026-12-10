@@ -348,7 +348,7 @@ orbit puts the Earth within about 1.5·10⁴ km of its true
 distance from the Sun, but the Sun itself is off by up to 3·10⁵ km from the barycentre, because the model leaves out Uranus and Neptune.
 B0329+54's Roemer delay is then off by up to 0.66 s, and 71 ms of that varies within two years. In the simulator this does not matter: the
 true and the predicted delays come from the same model, and only their difference reaches the navigation fit, which is the same with
-either orbit to 2·10⁻¹² s. Real data need DE440, accurate to centimetres, plus precession and nutation of the Earth's axis.
+either orbit to 2·10⁻¹² s. Real data need DE440, which places the Earth to a few hundred metres <a class="cite" href="references.html#ref-park2021">[18]</a>, plus precession and nutation of the Earth's axis.
 <code>delayModel</code> takes it behind the same interface, with the option <code>'Ephemeris'</code>. The analytic orbit stays the
 default, so every simulation keeps its numbers.</p>
 <div class="callout warn"><span class="ttl">What <code>delayModel</code> leaves out</span>
@@ -404,8 +404,8 @@ Test 10's bound on the 100 km measurement then had to allow for the turn of the 
 <h3 id="ephemeris">7a.4 <code>loadEphemeris</code>: JPL's DE440 <span class="badge validated">validated</span></h3>
 <div class="sig">eph = loadEphemeris(file);  [r, v] = eph.earth(t)</div>
 <p class="meta"><a href="api.html#loadephemeris">Full interface and help text of <code>loadEphemeris</code> →</a></p>
-<p>Real data need the Earth to centimetres, which the analytic orbit cannot give. JPL's planetary ephemeris DE440 can: it gives the positions of the Sun, the Earth and the Moon relative to the barycentre; for the Earth today
-it is accurate to well below a metre. <code>loadEphemeris</code> reads JPL's binary file once and returns functions that evaluate it, in
+<p>Real data need the Earth's true position, which the analytic orbit cannot give. JPL's planetary ephemeris DE440 can. It gives the positions of the Sun, the Earth and the Moon relative to the barycentre.
+For the Earth its error is a few hundred metres <a class="cite" href="references.html#ref-vallisneri2020">[60]</a>. The limit is how well the orbits are tied to the sky's reference frame, 0.2 mas <a class="cite" href="references.html#ref-park2021">[18]</a>. That is about 0.5 µs of light time, far below a TOA's error. <code>loadEphemeris</code> reads JPL's binary file once and returns functions that evaluate it, in
 the same way as a trajectory.</p>
 <ol>
 <li><b>The file:</b> <code>de440s.bsp</code> <a class="cite" href="references.html#ref-naif_de440s">[35]</a> from JPL's NAIF server, 32.7 MB, covering 1850 to 2150, in <code>data/ephem/</code>.</li>
@@ -457,9 +457,9 @@ fixed site is smooth, so every segment passes: two days take 48 segments, accura
 </ol>
 <p>The predictor returns the phase and the observed spin frequency, which includes the Doppler shift. The receiver's samples are timed by
 its own oscillator, so the data's time stamps are clock readings, not true time. With the option <code>'Clock'</code> the predictor gets the
-observer's estimate of its clock error, and turns each clock reading into its best estimate of true time before it computes the delays. A
-commercial SDR's oscillator is specified to ±2 ppm; without this correction that rate would move the pulse by 240 µs within a 120 s
-sub-integration, like an uncorrected Doppler shift.</p>
+observer's estimate of its clock error, and turns each clock reading into its best estimate of true time before it computes the delays. The
+simulations draw the oscillator's rate within ±2 ppm. Without this correction that rate would move the pulse by 240 µs within a 120 s
+sub-integration, like an uncorrected Doppler shift. The RFSoC 4x2's own crystal is listed at ±15 ppm <a class="cite" href="references.html#ref-rfsoc4x2_manual">[65]</a>, which would move it by 1.8 ms.</p>
 <p>Radio observatories work the same way: they compute "polycos" <a class="cite" href="references.html#ref-hobbs2006">[37]</a> before an observation. It keeps all the physics out of the streaming
 fold, which only evaluates a polynomial, and that is also the interface an FPGA or GPU version needs. The trajectory is the predictor's
 only input about the receiver, so a moving platform can be added later without touching the fold.</p>

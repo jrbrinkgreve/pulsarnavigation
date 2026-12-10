@@ -26,7 +26,7 @@
 <p>The TOA fit of <a href="toa.html">stage 8</a> gives a shift and an error bar for every sub-int, but it does not say whether the pulse
 was there at all. This page adds that test. The profile is normalized by its noise if there were no pulsar (D1), matched with the template
 at the predicted phase (D2) or at every possible shift (D3), and compared with a threshold that noise alone exceeds with probability
-10⁻³: 3.09 at a known phase, 4.15 when all shifts are searched. A TOA is good when it was fitted, detected at unknown phase, and not
+10⁻³: 3.09 at a known phase, and 4.15 when all shifts are searched with this page's 5 % Gaussian template. A TOA is good when it was fitted, detected at unknown phase, and not
 flagged by χ² (D5).</p>
 
 <h2 id="question">D1 · The question, and the noise under H0</h2>
@@ -70,7 +70,7 @@ about 1700 km), so the pulse could be anywhere. <var>T</var>(τ) is computed for
 its variance, and <var>T</var><sub>max</sub> is the largest, at <code>phaseMax</code>. Searching gives noise more chances, so it needs a
 higher threshold.</p>
 <p>How much higher? Neighbouring shifts are nearly identical, because a smooth template moved by one bin barely changes, so "number of bins
-× <var>Q</var>(η)" would be far too pessimistic. Rice (1944) <a class="cite" href="references.html#ref-rice1945">[8]</a> gives the expected number of up-crossings of a level η by a smooth, stationary
+× <var>Q</var>(η)" would be far too pessimistic. Rice (1945) <a class="cite" href="references.html#ref-rice1945">[8]</a> gives the expected number of up-crossings of a level η by a smooth, stationary
 Gaussian process. The maximum exceeds η if <var>T</var> starts above it, or crosses it:</p>
 <div class="eq"><span class="label">(D.3)</span>\[ P(T_\mathrm{max} > \eta) \approx Q(\eta) + \frac{\sqrt{\lambda_2}}{2\pi}\, e^{-\eta^2/2}, \qquad \lambda_2 = \frac{\sum_{k \ge 1} (2\pi k)^2\, |S_k|^2}{\sum_{k \ge 1} |S_k|^2} \]</div>
 <dl class="where">
@@ -85,7 +85,8 @@ Gaussian process. The maximum exceeds η if <var>T</var> starts above it, or cro
 <p>For the 5 % Gaussian template, the Rice factor √λ₂/2π is 5.51: the mean number of up-crossings of the mean level per turn. Solving for
 <var>P</var><sub>FA</sub> = 10⁻³ (with <code>fzero</code>) gives η = 4.15. In terms of independent trials, <var>P</var><sub>FA</sub>/<var>Q</var>(η)
 ≈ 61 at that threshold, so the phase search costs as much as about 60 independent tests, not 5.5 (5.5 independent trials would give
-η = 3.57). In the tail, crossings are rare, so the approximation is tight (Figures D.1 and D.2).</p>
+η = 3.57). The threshold belongs to the template, because λ₂ does. A narrower pulse changes faster with the shift, so the search holds more independent trials, and
+<code>detectPulsar</code> computes η for the template it is given. For B0329+54's five components the Rice factor is 21.5 and η = 4.47. For J0437's measured profile they are 9.8 and 4.29. In the tail, crossings are rare, so the approximation is tight (Figures D.1 and D.2).</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 330" role="img" aria-label="Detection thresholds against false-alarm probability: known phase, unknown phase from Rice's formula, and two naive counts of independent trials">
   <path class="axis" d="M90 290 H650"/>

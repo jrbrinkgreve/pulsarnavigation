@@ -1862,7 +1862,7 @@ Reads JPL's binary SPK file once (NAIF DAF format, type-2 Chebyshev segments; bo
 centres) and returns handles: `eph.earth / sun / moon / emb(t)` → [r, v] (m, m/s, ICRF), `eph.state(target, center,
 t)`, `eph.tdbMinusTT(t)`, span, segments; t in s TDB since J2000 (loadEphemeris.m:1–47). File
 `data/ephem/de440s.bsp` (NAIF, 32,726,016 bytes, 1849–2150; git-ignored; sha256 c1c7feea…, `2026-10-20_blockC.md`
-D5a). TDB − TT (D5c): d(TDB − TT)/dt = (v_E²/2 + U)/c² − L_C, L_C = 1.48082686741e-8 (IAU 2006 B3), U from the Sun,
+D5a). TDB − TT (D5c): d(TDB − TT)/dt = (v_E²/2 + U)/c² − L_C, L_C = 1.48082686741e-8 (IAU 2000 B1.5, from Irwin & Fukushima 1999; the "IAU 2006 B3" here was wrong, corrected 10 Dec 2026), U from the Sun,
 Moon and planets (DE440 GMs), trapezoid rule on a 6 h grid, cubic spline, the constant = the USNO series' mean over
 2000–2050. Tests: the geocentre against JPL Horizons (DE441) at three epochs 0.045 m and 1.1e-7 m/s; velocity =
 central difference to 1.1e-6 m/s; EMRAT 81.300568; TDB − TT against the USNO series 2000–2050 rms 2.25 µs, max 7.07 µs
@@ -3998,6 +3998,23 @@ barycentric corrections, navigation solution).
    FM-9's planned ingest (zero-fill the gap and blank it) already works with today's `blankChannels`/`blankingWeights`
    (test 3b). FM-8's switch and known-line check stay item 16's action 2; its test now exists.
 
+ 18. **[todo] Actions R1–R21 of the risk register (research of 21–24 Nov 2026; Jasper, 10 Dec 2026: "i think all of them are
+     reasonable points, keep them").** Full text in `logs/2026-11-02_risk-register.md`; the same list is on the roadmap
+     page ("Open items"). By where they fit:
+     - **Navigation (first):** R1 a pass through a fixed beam in the fast simulator, then the position fit for one beam, two
+       beams and a mount; R2 `navFit` with a phase and a rate per pulsar and a clock segment per restart; R4's test (the
+       cost of a daily clock term, in `testNavFitFaults`).
+     - **Software before real data:** R3 (one par file per pulsar converted to TDB, proper motion, UT1 from Bulletin A, the
+       PINT check); R6's model (mobile blocks, DME, a long-pulse radar; longer windows in `detectRFI`); R9 (polarization
+       gain imbalance, with item 8); R10 (slow refractive gain); R11 (public voltages; the Dwingeloo file is in
+       `data/camras_B1642-03/` since 10 Dec); R18's software part (the confirmation set, on that file).
+     - **First light or the antenna team:** R5 (lock status and temperature in the data), R6's survey, R12 (SEFD on the Sun
+       or Cas A), R13 (what the SPDT does), R17 (total-power spectrum), R20 (tilt and rotation as mounted).
+     - **A rule:** R21, every S/N names its convention (ours: the matched filter on the full profile).
+     - **Closed:** R7 (in the Task 2.4 requirements), R8 (dropped 23 Nov), R14 (fixed for now, 24 Nov; the 2.6° tilt still
+       goes to the team), R15 (design point of 23 Nov), R16 (measured on the sky; the path-length tolerance is still to
+       ask), R19 (10 Dec: an external 10 MHz and PPS for the first detection).
+
 **Deferred / low priority**
 - **Phase F**: weighted radiometer-model fit in `estimateTOA` — only gains at high SNR
   (§7), not for the weak-signal target. (Not block F, the real implementation.)
@@ -4278,8 +4295,12 @@ latitude within dec ± 70°. Catalogue S₁₄₀₀ are averages; low-DM pulsar
 | J1645−0317 (B1642−03) | −3 | 387.7 | 35.8 | 3.8 | 26 | −54 | 52 / 278 | 326 (98 km) | 73° S–67° N |
 | J1932+1059 (B1929+10) | +11 | 226.5 | 3.2 | 5.6 | 29 | −57 | 106 / 571 | 480 (144 km) | 59° S–81° N |
 | J1939+2134 (B1937+21, MSP) | +22 | 1.56 | 71.0 | ~0.05 | 13.9 | −62 | 670 / 3600 | 5 (1.4 km) | > 48° S |
-| J1713+0747 (MSP) | +8 | 4.57 | 16.0 | 0.30 | 8.3 | −67 | 3700 / 20000 | 26 | |
+| J1713+0747 (MSP) | +8 | 4.57 | 16.0 | 0.112 | 8.3 | −63 | 1300 / 6800 | 9.6 | |
 | J2145−0750 (MSP) | −8 | 16.05 | 9.0 | 0.40 | 5.5 | −65 | 3000 / 16000 | 34 | |
+
+J1713+0747's row, corrected 10 Dec 2026: W50 0.112 ms is the measured width (Dai et al. 2015, Table 3: 8.8° at 20 cm), not the
+catalogue's coarse 0.3 ms; the row was 0.30, −67, 3700 / 20000, 26, and the new values follow from Eq. (R.1) (own arithmetic). At the
+array's design point of 23 Nov (docs scenario page): ρ −56 dB, 140 h per TOA, 9.6 µs.
 
 **Simulated since (superseding the J0437 and B0329+54 rows' times; §7.3):** with measured profiles the fast simulator
 needs more data per TOA than this table's W_eq = 2·W50 estimate. J0437 (eight components fitted to the Parkes 1369 MHz
@@ -4384,8 +4405,9 @@ template is a first approximation (changes σ_TOA, not feasibility). Scintillati
 definitions as simulateFold (bandwidth = HWHM of the frequency ACF, time = 1/e of the time ACF):
 ATA 2025 (ApJ, doi 10.3847/1538-4357/ae0fff, 900–1956 MHz) Δν_d 2.64 ± 1.26 MHz at 1140 MHz and
 14.7 ± 9.1 MHz at 1668 MHz → ~6.5–6.8 MHz at 1.4 GHz (ν^4.4); Wang et al. 2005 (MNRAS 358, 270;
-Urumqi 1540 MHz) 5–15 MHz and 10–30 min (index ~3.6, wide epoch variation); timescale literature
-average ~780 s at 1426 MHz (ATA paper; NE2001 ~675 s). **Simulation values: bandwidth ~7 MHz,
+Urumqi 1540 MHz) 5–15 MHz and 10–30 min (index ~3.6, wide epoch variation); timescale: about 1 ks in the literature and
+675 s from NE2001 (both quoted in the ATA paper, which measured no time scale itself); 780 s is the simulation's choice between them
+(corrected 10 Dec 2026). **Simulation values: bandwidth ~7 MHz,
 timescale ~780 s** (vary ×2–3 between epochs). Consequences: ~30–60 scintles across 400 MHz →
 band-averaged fading small (~15 %), but each 3.125 MHz channel is modulated ~100 %; sub-ints
 must be ≲ 150 s (timescale/5) → ~10× more sub-ints than planned (memory: chunk a day into hours);

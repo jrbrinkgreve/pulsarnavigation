@@ -219,6 +219,11 @@ index, so the <b>group delay</b> depends on frequency:</p>
 <dt>\(\mathrm{DM}\)</dt><dd>dispersion measure: the number of free electrons along the line of sight [pc cm⁻³] (<code>DM</code> = 25)</dd>
 <dt>\(K\)</dt><dd>dispersion constant (from the electron charge and mass) <a class="cite" href="references.html#ref-lorimerkramer2005">[1]</a></dd>
 </dl>
+<div class="callout note"><span class="ttl">Two values of K</span>
+<p>Two values of <var>K</var> are in use. This site and the code use the one that follows from the physical constants <a class="cite" href="references.html#ref-lorimerkramer2005">[1]</a>. Pulsar-timing software fixes <var>K</var> at
+1/(2.41·10⁻⁴) = 4.149378·10³ instead <a class="cite" href="references.html#ref-edwards2006">[16]</a>, which is 1.4·10⁻⁴ larger. Catalogue DMs come from timing solutions, so they most likely follow that value. In the simulator the choice
+cancels, because the same <var>K</var> makes the sweep and removes it. Real data need the <var>K</var> that the DM was measured with. With the other one the sweep across
+the band is off by 0.9 µs at DM 5, and by 4.3 µs at DM 25.</p></div>
 <p>For DM = 25 pc cm⁻³ the delay is 40.52 ms at 1.6 GHz and 72.03 ms at 1.2 GHz. Each pulse is therefore smeared over <b>31.51 ms</b> across
 the 400 MHz band: sixty times the 0.5 ms pulse width, and more than three rotation periods. Several figures on these pages are drawn at DM 5
 instead, where the smear is 6.30 ms, because the sweeps then stay apart and are easier to see (Figure P.3).</p>
@@ -276,7 +281,7 @@ because short runs then give precise checks. <b>−44.2 dB</b> is J0437−4715 a
 3 m² at 70 K, an SEFD of 6.44·10⁴ Jy (<a href="scenario.html#receiver">scenario</a>). Until 23 November 2026 the weak level on these pages
 was −54 dB, J0437−4715 at the worst case of a 0.61 m² array.</p>
 <div class="callout warn"><span class="ttl">Do not confuse ρ with "the SNR"</span>
-<p>ρ is a per-hertz ratio at the pulse peak. The SNR of one pulse after matched filtering is ρ·√(<var>B</var>·σ<sub>t</sub>·√π) ≈ 388·ρ for this
+<p>ρ is a per-hertz ratio at the pulse peak. The SNR of one pulse after matched filtering <a class="cite" href="references.html#ref-turin1960">[70]</a> is ρ·√(<var>B</var>·σ<sub>t</sub>·√π) ≈ 388·ρ for this
 pulsar and band. The SNR of a folded sub-integration grows with √(turns) (Section P6). See also the glossary entry
 <a href="glossary.html#snr">SNR</a>.</p></div>
 <p>Besides adding noise, the receiver turns the radio signal into samples, and first it moves the band down to near zero frequency, the

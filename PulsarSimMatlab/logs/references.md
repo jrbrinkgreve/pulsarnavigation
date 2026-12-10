@@ -62,7 +62,17 @@ Appended on 24 Nov 2026, after the rollout, when nine of the open sources were c
 | [52] | `cramer1946` | [55] | `meeus1998` | [58] | `kaiser1974` |
 | [53] | `kay1993` | [56] | `horizons` | [59] | `huber1967` |
 
-Next free number: [60].
+Appended on 10 Dec 2026, with the reference mismatches (section "10 Dec 2026" at the end):
+
+| No. | id | No. | id | No. | id |
+|---|---|---|---|---|---|
+| [60] | `vallisneri2020` | [62] | `bds_b1i_icd` | [64] | `glonass_icd` |
+| [61] | `galileo_os_icd` | [63] | `bds_b3i_icd` | [65] | `rfsoc4x2_manual` |
+
+Appended on 10 Dec 2026, later (section "10 Dec 2026, second part" at the end): [66] `iers2010`, [67] `itu_p834`,
+[68] `calabretta2014`, [69] `jcgm100`, [70] `turin1960`, [71] `itu_m1463`, [72] `itu_m1464`.
+
+Next free number: [73].
 
 Not numbered, because no page cites them directly: `kulkarni2020` (named inside [1]), `pennucci2014` (named inside [7]),
 `rainal1988`, `smirnova2006`, `gangadhara2001`, `price2016`. They stay in the tables below as helpers.
@@ -175,3 +185,67 @@ Settled without a number:
 | Radar characteristics (receiver 3.4: "still to be checked against ITU emission masks") | not looked up |
 | Troposphere 8 ns and 44 ns (localisation L6); sky temperature 3–5 K (scenario R1); the constant 40.3 (limits, formulas) | not found; the ionospheric delay per TEC unit is confirmed through `edwards2006` |
 | A textbook source for the matched filter and for first-order error propagation | Kay's volume II was not confirmed for this |
+
+## 10 Dec 2026: the reference mismatches applied, six references added
+
+Jasper, 10 Dec: "B: double-check, and if minor and reasonable, all yes". The verdicts are those of
+`logs/2026-11-24_reference-mismatches-review.md`, whose session opened every source on 24 Nov. On 10 Dec I checked its
+arithmetic and its internal consistency, queried the catalogue for J1713+0747 (v2.7.0: W50 0.3 ± 0.1 ms), and confirmed the
+record of `vallisneri2020` in Crossref and the arXiv listing. I did not open the other sources again.
+
+State changes (the rows above keep their text of 24 Nov; this section overrides them):
+
+| id | Was | Now | What was confirmed (review session, 24 Nov) |
+|---|---|---|---|
+| `iau2006b3` [15] | B | A | The resolution itself, both pages: L_B, T₀, TDB₀. It names L_C only as an ingredient of L_B. The link answered 502 on 24 Nov and again on 10 Dec; read from the web archive |
+| `isgps200` [28] | B | A | IS-GPS-200N (1 Aug 2022), Table 3-Va: L1 C/A −158.5 dBW; L2 P(Y) −164.5 dBW (IIR), −161.5 dBW (IIR-M and later) |
+| `brown2025` [47] | B | A | Full text at the publisher: 2.64 ± 1.26 MHz at 1140 MHz, 14.7 ± 9.1 MHz at 1668 MHz; no measured time scale; a model value of 675 s. Figures not read |
+| `park2021` [18] | A (first 40 %) | A (whole article) | No accuracy for the Earth; frame tie about 0.2 mas; range residuals 0.7 m (Mercury, Mars), 8 m (Venus) |
+| `kaplan2005` [13] | A | A | Also: reprints IAU 2000 Resolution B1.5, note 3: L_C = 1.48082686741·10⁻⁸ ± 2·10⁻¹⁷ (Irwin & Fukushima 1999) |
+| `edwards2006` [16] | A | A | Also: text after eq. (38), k_D ≡ 2.410·10⁻¹⁶ cm⁻³ pc in tempo and tempo2. Now cited on physics P3, formulas and limits for the second value of K |
+| `wang2005` [48] | A | A | Now also cited on the parameters page for the convention (eq. 14: 1/e and half-maximum half-widths) |
+
+New entries:
+
+| id | Reference | State and what was confirmed | Cited for |
+|---|---|---|---|
+| `vallisneri2020` [60] | M. Vallisneri, S. R. Taylor, J. Simon, W. M. Folkner et al. (64 authors), ApJ 893, 112 (2020). doi:10.3847/1538-4357/ab7b67, arXiv:2001.00595 | A (preprint read by the review session; record confirmed in Crossref and the arXiv listing on 10 Dec): on DE430, the frame tie of ≲ 0.2 mas "represents the limiting error source for the inner planets, corresponding to orbit uncertainties of a few hundred meters" | fold 7a.4: DE440's accuracy for the Earth. The 145 m and 0.48 µs for DE440 are own arithmetic from `park2021`'s 0.2 mas |
+| `galileo_os_icd` [61] | European Union, Galileo OS SIS ICD, Issue 2.1 (Nov 2023) | A (review session): Table 12, E6 (B + C) −155.25 dBW; carrier 1278.750 MHz. The full title on the page is the acronym written out, not copied from the document on 10 Dec | receiver 3.5 |
+| `bds_b1i_icd` [62] | China Satellite Navigation Office, BeiDou B1I ICD, Version 3.0 (Feb 2019) | A (review session): 4.2.5, −163 dBW; carrier 1561.098 MHz. Title as commonly given, not copied on 10 Dec | receiver 3.5 |
+| `bds_b3i_icd` [63] | China Satellite Navigation Office, BeiDou B3I ICD, Version 1.0 (Feb 2018) | A (review session): −163 dBW; carrier 1268.520 MHz. Title as commonly given | receiver 3.5 |
+| `glonass_icd` [64] | GLONASS ICD, Edition 5.1 (2008) | A (review session): 3.3.1.6, −167 dBW in L2 "with the subsequent increasing to … −161 dBW"; carriers 1246 + 0.4375·K MHz. Publisher and title as commonly given, not copied on 10 Dec | receiver 3.5 |
+| `rfsoc4x2_manual` [65] | Real Digital, RFSoC 4x2 Reference Manual, rev. A5, https://www.realdigital.org/downloads/4b98c421901794107cd1e25e208fe002.pdf | A for the manual (researcher of 21 Nov, first-hand: p. 7 and the parts list on p. 26: a 48 MHz crystal, Connor-Winfield CS-043-048.0M; no TCXO or OCXO; CLK IN for an external reference). The ±15 ppm and ±25 ppm over −40 to +85 °C are from distributor listings and a university tutorial; the maker's data sheet was not opened | receiver 4a, fold 7a, glossary: the board's own oscillator |
+
+Section D above: the row "GNSS received levels and carrier frequencies" is closed by [28] and [61] to [64]. Three rows stay open;
+a search for them was started on 10 Dec.
+
+Counts on `references.html` after this: 26 "source read", 8 "through a second source", 31 "record only"; 65 in all.
+The pages now cite [45] and [49] under the scenario table as well (catalogue fluxes; J1713+0747's width).
+
+## 10 Dec 2026, second part: sources for the statements of section D
+
+Jasper, 10 Dec: "yeah scout some sources for citations", then "you can add the g8 citations and reword the radar sentence".
+Found and opened by one literature researcher on 10 Dec (its downloads were in the session's scratch folder). What I
+confirmed myself in its extracted texts is marked "seen"; the rest is the researcher's reading, not verified by a second reader.
+
+| id | Reference | State and what was confirmed | Cited for |
+|---|---|---|---|
+| `iers2010` [66] | G. Petit, B. Luzum (eds.), *IERS Conventions (2010)*, IERS Technical Note 36; chapter 9 in the working version of 10 June 2013, https://iers-conventions.obspm.fr/content/chapter9/icc9.pdf | A. Eq. (9.11): D_hz = (0.0022768 ± 0.0000005)·P₀/f_s (seen). Eq. (9.41): group delay 40.308·S/f² (seen: "40.308"). The printed edition was not opened; its equation numbers may differ | localisation L6 (troposphere, zenith); limits and formulas (the constant 40.3) |
+| `itu_p834` [67] | Rec. ITU-R P.834-9 (12/2017), "Effects of tropospheric refraction on radiowave propagation" | A (researcher). §6, Eqs. (18)–(20): ΔL_V = 0.00227·P + f(T)·H; at 10° 13.3–13.4 m = 44.3–44.7 ns (researcher's arithmetic, N_s = 315 assumed) | localisation L6 (44 ns at 10°) |
+| `calabretta2014` [68] | M. R. Calabretta, L. Staveley-Smith, D. G. Barnes, PASA 31, e007 (2014). doi:10.1017/pasa.2013.36, arXiv:1310.2414 | A (researcher; I confirmed only the title on the arXiv HTML). Absolute brightness temperature at 1.4 GHz: minimum 3.3 K, median 3.6 ± 0.16 K; zero level 3.30 K tied to Reich's map, CMB included | scenario R1 (3–5 K) |
+| `jcgm100` [69] | JCGM 100:2008, "Evaluation of measurement data — Guide to the expression of uncertainty in measurement", BIPM. doi:10.59161/JCGM100-2008E | A. Clause 5.1.2, Eq. (10); 5.2.2, Eq. (13); "first-order Taylor series approximation" (seen) | toa 8.3 (first-order error propagation) |
+| `turin1960` [70] | G. L. Turin, IRE Trans. Inf. Theory 6(3), 311–329 (1960). doi:10.1109/TIT.1960.1057571 | B. Crossref record; the statement read in Oppenheim & Verghese, MIT 6.011 class notes (2010), ch. 14, §14.3.1–14.3.2 (matched-filter sections seen). The article is paywalled | physics P4 (matched filter) |
+| `itu_m1463` [71] | Rec. ITU-R M.1463-3 (02/2015), radars in 1 215–1 400 MHz | A. Table 1 (read from page images by the researcher): pulse durations, PRFs, chirps, output devices of ten systems. No "rise" in the text of any of the four revisions (seen) | receiver 3.4 |
+| `itu_m1464` [72] | Rec. ITU-R M.1464-2 (02/2015), radars in 2 700–2 900 MHz | A. Row "Pulse rise/fall time": 0.15–0.2 (klystron), 0.5/0.32 and 0.2 on short pulses (solid state) (seen) | receiver 3.4: edge times, another band |
+
+Helpers without a number: `itu_p531` (Rec. ITU-R P.531-16, Eq. (6): the same law as 1.345·10⁻⁷·N_T/f²), `fixsen2011`,
+`testori2001`, `reichreich1986` (the CMB is in the 1.4 GHz maps), `north1963`, `oppenheimverghese2010`, `itu_sm1541`
+(Annex 8: the −40 dB bandwidth from the rise time), `us5731784` (a patent: 0.5 µs edges of one L-band solid-state
+transmitter), `fisher2006` (the ARSR-3 at Green Bank: 2 µs).
+
+**Mismatch, on the page since 10 Dec:** the radar's 0.1 µs edges are not a published value for a solid-state radar in
+this band; none exists in M.1463, and the 10 %–90 % figures of the next band are 0.2–0.5 µs, a `RiseTime` of 0.34–0.85 µs.
+The radar's 2 µs chirped pulse is not one of the table's systems either.
+
+Section D after this: two rows open on the page, the radar's edge time in this band and the Inmarsat levels.
+Counts on `references.html`: 32 "source read", 9 "through a second source", 31 "record only"; 72 in all.

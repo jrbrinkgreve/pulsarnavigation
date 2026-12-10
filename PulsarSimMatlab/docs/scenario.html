@@ -63,7 +63,7 @@ the SEFD follows from it; a lower SEFD is better (<a href="glossary.html#sefd">g
 worst case has been defined for this array. For comparison, Parkes has an SEFD of about 30 Jy <a class="cite" href="references.html#ref-manchester2001">[46]</a> and a 25 m dish about 1000 Jy. An SNR
 follows from the SEFD through Eq. (R.1) of the next section, for a named pulsar, bandwidth and time. The time per TOA goes as
 SEFD²/<var>B</var>, and a position error as SEFD/√<var>B</var>. The sky adds to <var>T</var><sub>sys</sub>: about 3–5 K off the Galactic
-plane, and 5–20 K for sources in the plane such as Vela. Whether the measured 70 K includes it is not known.</p>
+plane with the cosmic background included <a class="cite" href="references.html#ref-calabretta2014">[68]</a>, and 5–20 K for sources in the plane such as Vela. Whether the measured 70 K includes it is not known.</p>
 <p>Even with this array the pulse peak is 38 to 44 dB below the receiver noise for the two best pulsars (R2). That is why the project
 targets the weak-signal regime, and why, for example, improvements to the estimator at high SNR have low priority.</p>
 <details><summary>History: the receiver planned until 23 November 2026</summary><p>From 6 Oct to 23 Nov 2026 the receiver was planned as
@@ -83,7 +83,7 @@ they are hardwired to two directions:</p>
 <dt>Beam 1</dt><dd>(θ, φ) = (0°, 0°): the panel's normal</dd>
 <dt>Beam 2</dt><dd>(θ, φ) = (20°, 45°): tilted 20° from the normal, along the grid's diagonal (θ is the angle from the normal, φ the
 direction in the panel's plane)</dd>
-<dt>Outputs</dt><dd>four analogue signals for the whole array: two beams × two polarizations. They fit one RFSoC 4x2 board, which has
+<dt>Outputs</dt><dd>four analogue signals for the whole array: two beams × two polarizations. They go to one RFSoC 4x2 board, the project's receiver, which has
 four inputs</dd>
 </dl>
 <p>So this hardware has no digital beamforming and no electronic steering. A pulsar is seen only while it is inside one of the two beams,
@@ -154,9 +154,11 @@ at <code>snrDB</code> −44.2 needs about 0.7 h per TOA at SNR 7, not the 0.42 h
 <tr><td>J1645−0317 (B1642−03)</td><td>−3</td><td>387.7</td><td>35.8</td><td>3.8</td><td>26</td><td>−47</td><td>5.6</td><td>326 (98 km)</td><td>73° S–67° N</td></tr>
 <tr><td>J1932+1059 (B1929+10)</td><td>+11</td><td>226.5</td><td>3.2</td><td>5.6</td><td>29</td><td>−50</td><td>11.5</td><td>480 (144 km)</td><td>59° S–81° N</td></tr>
 <tr><td>J1939+2134 (B1937+21, MSP)</td><td>+22</td><td>1.56</td><td>71.0</td><td>~0.05</td><td>13.9</td><td>−55</td><td>72</td><td>5 (1.4 km)</td><td>&gt; 48° S</td></tr>
-<tr><td>J1713+0747 (MSP)</td><td>+8</td><td>4.57</td><td>16.0</td><td>0.30</td><td>8.3</td><td>−60</td><td>400</td><td>26</td><td></td></tr>
+<tr><td>J1713+0747 (MSP)</td><td>+8</td><td>4.57</td><td>16.0</td><td>0.112</td><td>8.3</td><td>−56</td><td>140</td><td>9.6</td><td></td></tr>
 <tr><td>J2145−0750 (MSP)</td><td>−8</td><td>16.05</td><td>9.0</td><td>0.40</td><td>5.5</td><td>−58</td><td>320</td><td>34</td><td></td></tr>
 </table></div>
+<p>Each S₁₄₀₀ is one paper's value, as the catalogue <a class="cite" href="references.html#ref-manchester2005">[45]</a> lists it. The low-DM pulsars vary by a factor of 2, which is a factor of 4 in the time per TOA.
+The widths are the catalogue's too, with one exception. For J1713+0747 the catalogue gives a coarse 0.3 ms, and the measured profile is 8.8° of a turn wide at 20 cm, which is 0.112 ms <a class="cite" href="references.html#ref-dai2015">[49]</a>.</p>
 <p>Some bright pulsars are left out because their DM is too high for now: J1644−4559 (DM 479), J0738−4042 (161), J1935+1616 (159), J0837−4135 (147).</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 330" role="img" aria-label="Time per TOA against TOA precision for the candidate pulsars at the array's design point">
@@ -194,8 +196,8 @@ at <code>snrDB</code> −44.2 needs about 0.7 h per TOA at SNR 7, not the 0.42 h
   <text class="sub" x="575.3" y="86.6" text-anchor="start">B1929+10</text>
   <circle cx="662.9" cy="248.7" r="4" class="dot"/>
   <text class="sub" x="654.9" y="252.7" text-anchor="end">B1937+21</text>
-  <circle cx="752.2" cy="192.3" r="4" class="dot"/>
-  <text class="sub" x="760.2" y="206.3" text-anchor="start">J1713+0747</text>
+  <circle cx="697.5" cy="226.4" r="4" class="dot"/>
+  <text class="sub" x="705.5" y="240.4" text-anchor="start">J1713+0747</text>
   <circle cx="740.6" cy="183.1" r="4" class="dot"/>
   <text class="sub" x="732.6" y="174.1" text-anchor="end">J2145−0750</text>
 </svg>
@@ -267,7 +269,7 @@ that needs more hours than its pulsar is up in a day takes several days of calen
 <h2 id="conclusions">R4 · Conclusions</h2>
 <p>To compare pulsars, the time and the precision of a TOA are combined into one figure of merit, σ<sub>TOA</sub>·√<var>t</var>, in µs·√h;
 smaller is better. At the design point it is 8 for J0437, 12 for Vela, 170 for B0329+54, and 770–1630 for the other normal pulsars.
-The faint millisecond pulsars score well on paper (B1937+21 42, J1713+0747 520, J2145−0750 610), but a single TOA takes them tens to
+The faint millisecond pulsars score well on paper (B1937+21 42, J1713+0747 110, J2145−0750 610), but a single TOA takes them tens to
 hundreds of hours of data.</p>
 <p>By that measure Vela is as good as J0437. It is bright, with a TOA in under a minute, but it has a wider pulse, DM 67.8, glitches and
 timing noise. J0437 is by far the fastest millisecond pulsar to time, because the time per TOA scales as <var>S</var>⁻², so a pulsar 15× fainter
@@ -303,8 +305,10 @@ gain: the what-if of <a href="#merit">R1.2</a>, the panel on a tracking mount.</
 <details><summary>History</summary><p>Jasper's information, 20 Oct 2026: the array would go on a ship, with the Netherlands as its location;
 the 30° S runs stood for a ship that sailed south. The receiver had first been drafted, on 6 Oct, as a ground station. Since 2 Nov 2026 the
 goal is a static array at a site that is not known beforehand.</p></details>
-<p>That makes B0329+54 the scenario's northern pulsar, so its own properties matter. At 1.4 GHz it has P 714.5 ms, DM 26.8 (which is why the default DM is 25), W<sub>50</sub> 6.6 ms and S<sub>1400</sub> 203 mJy;
-scintles of about 7 MHz × 13 min (ATA 2025 <a class="cite" href="references.html#ref-brown2025">[47]</a>, Wang et al. 2005 <a class="cite" href="references.html#ref-wang2005">[48]</a>); five profile components <a class="cite" href="references.html#ref-shang2017">[38]</a>, and an abnormal mode about 15 % of the time <a class="cite" href="references.html#ref-chen2011">[44]</a>. Its ρ in
+<p>That makes B0329+54 the scenario's northern pulsar, so its own properties matter. At 1.4 GHz it has P 714.5 ms, DM 26.8 (which is why the default DM is 25), W<sub>50</sub> 6.6 ms and S<sub>1400</sub> 203 mJy.
+It has five profile components <a class="cite" href="references.html#ref-shang2017">[38]</a>, and an abnormal mode about 15 % of the time <a class="cite" href="references.html#ref-chen2011">[44]</a>. Its scintles are set to 7 MHz × 13 min in the simulation.
+The measured bandwidth is 2.6 MHz at 1140 MHz and 14.7 MHz at 1668 MHz (Brown et al. 2025 <a class="cite" href="references.html#ref-brown2025">[47]</a>), which gives about 7 MHz at 1.4 GHz. Wang et al. 2005 <a class="cite" href="references.html#ref-wang2005">[48]</a> measured
+14 MHz and 17 min at 1540 MHz. The 13 min lies between that and a model value of 11 min <a class="cite" href="references.html#ref-brown2025">[47]</a>. Both scales change by a factor of 2 to 3 between epochs. Its ρ in
 the simulator's convention, with the five components, is −38.0 dB at the design point.</p>
 
 <h2 id="simulated">R7 · Simulated TOA budget (fast simulator)</h2>

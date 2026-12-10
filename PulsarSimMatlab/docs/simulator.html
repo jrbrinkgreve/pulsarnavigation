@@ -589,7 +589,7 @@ D3c. Check 7 also exposed a constant rounding of up to 60 ns in the predictor's 
 phase offset from <code>trueResiduals</code>: <code>runScenario</code> with
 <code>motion.on</code> (<a href="scripts.html#scenario">run scripts</a>). For a 100 km offset the residual changes by 1.4·10⁻⁸ s per second,
 1.7 ns over a 120 s sub-integration, far below a phase bin, so one offset per sub-integration is enough for a position error. A clock rate
-is different. At the 2 ppm of a commercial SDR the pulse moves by 240 µs within a 120 s sub-integration, 5 % of B0329+54's 5 ms core; for
+is different. At the 2 ppm that the simulations assume for the receiver's oscillator, the pulse moves by 240 µs within a 120 s sub-integration, 5 % of B0329+54's 5 ms core; for
 J0437 a 300 s sub-integration moves it by 600 µs, four times its pulse width. The observer must therefore fold with its own estimate of the
 clock rate, as it does with the Doppler shift, and the predictor takes that estimate. What is left for the simulator is the clock error the
 observer has not estimated.</p>
