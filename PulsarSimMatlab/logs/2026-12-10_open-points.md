@@ -342,3 +342,282 @@ simulator (G9 / R1), (3) `navFit` for that input (height prior, per-pulsar rate,
   the formula library answer 200, and the changelog rows of 10 Dec are on the live site. Not checked: the look on an
   actual phone.
 - For the maintenance page later: the site now has a public address, and a push is a publication.
+
+## Navigation from the beginning: the objective, and a check of a blind fit (10 Dec, evening; nothing built or changed)
+
+Jasper: "For the navigation, can we start from the beginning? It's full of outdated stuff, partially because the objective
+switched midway through." I gave him the objective with nine assumptions. His answers:
+
+| Assumption | Jasper |
+|---|---|
+| Static panel; the hardware as given | "yes" |
+| The mount is a what-if | no objection; and: "Sorry update, it's 5^m2, just got the update. Let's also discuss the beamwidth: i have included an image below" (**the image did not arrive**) |
+| The site is roughly known beforehand | "I think it's not feasible otherwise. check at these specs whether we can even confidently fit a non-initialised location, and if we indeed cannot, we can assume the initialised position for a first test." |
+| Height known | "yeah, on land" |
+| External reference | "yes, we have a 10 mhz reference clock" |
+| B0329+54 first | "can we test this in the Netherlands? If yes, sure, if no, search then for the strongest feasible pulsar" |
+| Test in the Netherlands | "yes" |
+| Target precision | "target precision is to get an as low error as possible" |
+
+And on the page: "Also include more equations and visualisations in a textbook-style, this page is a lot of 'straight up
+text' now."
+
+**The panel at 5 m² (own arithmetic in Python; scaled from the simulated single pass of 23–24 Nov, nothing simulated
+today; 70 K and 150 MHz assumed unchanged, a filled square aperture assumed for the beam):**
+
+| | 3 m² | 5 m² |
+|---|---|---|
+| SEFD at 70 K | 6.44·10⁴ Jy | 3.87·10⁴ Jy |
+| Beam, 0.886 λ/D at 1.4 GHz | 6.3° | 4.9° |
+| B0329+54's pass between half-power points | 43 min | 34 min |
+| SNR per pass at beam centre | 11.5 (simulated) | 16.9 |
+| TOA error per pass | 459 µs (simulated) | 313 µs |
+| Horizontal panel at 52.0° N (pulsar 2.58° off the beam) | gain 0.63, SNR 7.2 | gain 0.46, SNR 7.7 |
+| Both beams, 30 d / 100 d / 365 d, one axis (mostly east) | 110 / 61 km / — | 75 / 41 / 21 km |
+| Panel turned 180° halfway, 60 d (three hour angles) | east 60, north 340 km | east 40, north 233 km |
+
+SNR per pass goes as A^0.75: the area lowers the SEFD, and the narrower beam shortens the pass.
+
+**Can a site that is not initialised be fitted? No, for two separate reasons.**
+1. Reception. A fixed beam sees B0329+54 only if the pulsar's track crosses it. With a horizontal panel the gain stays
+   above one half between 52.1° and 57.0° N, and SNR 7 per pass needs the pulsar within 2.7° of the beam centre. So the
+   latitude has to be known to about ±2.7° (±300 km) before anything is received; the longitude then only sets when to look.
+2. Timing. The Earth is 42.5 ms of light time across, 0.06 turns of B0329+54, so there is no ambiguity. But two beams give
+   two hour angles a day and one unknown constant, which leaves one equation for two horizontal unknowns: the fit returns a
+   line on the map (75 km wide after 30 days), not a point. This does not depend on the starting position.
+So the first test assumes an initialised position, as he said, and what timing adds to it is one axis.
+
+**A side result, an estimate only:** the time at which the pulsar is strongest in a pass measures the longitude by itself.
+For a Gaussian beam the centre of a pass of SNR 16.9 is known to ±72 s, which is ±0.30° of longitude, 20 km at 52° N per
+pass and 3.7 km after 30 passes; a pointing error of 0.1° is 12 km. That is better than timing in this geometry, but it is
+a direction measurement that needs the panel's tilt surveyed, and any radio source gives it. Not simulated; the 4 Nov
+proposal had the same idea at 50 km for the old array.
+
+**B0329+54 from the Netherlands: yes.** It culminates 2.6° from the zenith at 52° N (1.8° at 52.8°), gives SNR about 17
+per pass with the panel tilted onto it, and is the strongest pulsar of the scenario table that the north can see
+(203 mJy; the next ones need hours where it needs a pass).
+
+Not done: `runScenario.m`'s design point ("array3m2") and the docs numbers are still at 3 m². Memory updated (area, the
+objective's assumptions, the page-style request).
+
+## The beam pattern Jasper sent (10 Dec, evening): read from the image
+
+A plot titled "Normalized Farfield Pattern at 1.4 GHz of 4x4 Array (Phi = 0°)", two curves: broadside and a scan angle
+of 20°. Read from the picture by its pixels (1052 × 886; 2.31 px per degree, 4.16 px per dB; the curves are about 3 px
+thick and blurred, so angles are good to about ±0.5° and widths read too wide). I have only the picture, not the data;
+whether it is a simulation or a measurement is not stated.
+
+| Feature | Broadside | Scan 20° |
+|---|---|---|
+| Peak | 0° | −20.4° |
+| −3 dB width, read directly (too wide by the line's thickness) | 6.6° | 6.9° |
+| First sidelobes | −13 dB at ±8.3° | −13 to −14 dB at −12.5° and −29° |
+| Deep nulls | ±11.0° and +16.6° | — |
+| Level at 25–40° | −21 to −26 dB | −22 dB |
+| Level at 40–70° | −26 to −36 dB | −21 to −33 dB |
+| Level near the horizon (70–110°, left side; the legend covers the right) | −42 to −49 dB | −37 to −48 dB |
+| Back lobe (150–180°) | up to −22 dB | up to −22 dB |
+
+What it says (own arithmetic):
+- The nulls fit a uniformly lit aperture 2.24 m across: nulls at 5.5°, 11.0°, 16.6° and the first sidelobe at 7.9°, −13 dB.
+  That is a 5 m² square, so the new area and this pattern agree. Its half-power width is 0.886 λ/D = 4.9°. For 1.73 m
+  (3 m²) the nulls would be at 7.1°, 14.3°, 21.7°, which the picture does not show.
+- The direct reading of 6.6° is an upper limit. So the beam is 4.9° if the nulls are trusted, and at most about 6°.
+- Scanned to 20° the beam is 4 % wider in the picture (1/cos 20° = 6 %), with the same sidelobes and no grating lobe
+  above −21 dB.
+- Peak gain for 5 m² is 31.4 dBi, so the horizon is at about −11 to −18 dBi and the sky between 25° and 70° at +10 to −5 dBi.
+  The receiver page's link budget assumed −10 dBi towards the horizon and 0 to 3 dBi for the rest of the sky.
+- The plot is one plane (φ = 0°). The hardware's second beam is at φ = 45°, along the diagonal; not shown.
+- −13 dB first sidelobes mean no taper: full sensitivity, and a strong source 8° from the pulsar is only 13 dB down.
+
+## Evening of 10 Dec: the three tracks started (Jasper: "yeah, start writing. You can continue these four steps ... I think you can go parallel a bit now: 1) have the docs being updated for how far you can, 2) run the required runs, 3) build the beam-passthrough")
+
+His four choices on the outline: the section list "is good"; the old material to the history page "yup"; numbers labelled
+as predictions "yes"; the beam-maximum note box "go ahead".
+
+**Track 1, the page.** One docs subagent drafts `docs/navigation_new.html` (not linked from the sidebar): the skeleton and
+Sections 10.1, 10.2 and 10.5, with new figure scripts `gen_navnew_*.py`. I told it that the outline's Eq. (10.2) has the
+sign of the east term wrong (the code and `gen_navlos.py` give east +193 µs · sin H) and to check every equation
+numerically. Its result is reviewed by me before anything is shown as done.
+
+**Track 3, first step: `functions/beamGain.m`** (new) with `tests/testBeamGain.m` (new).
+- Physics: a fixed beam points along a unit vector b in the site's east-north-up frame; the pulsar's direction there is
+  n_L = E' R_z(θ)' n with θ the Earth rotation angle of `delayModel`; ψ = angle(b, n_L); g = exp(−4 ln 2 (ψ / FWHM)²).
+  Outputs g and, in `info`, ψ, the local hour angle, the pulsar's zenith angle and azimuth, the drift rate
+  15.04° cos δ per hour and the pass length FWHM / drift. Left out: precession and nutation (as in `navFit`'s rows),
+  refraction, sidelobes, the beam's change with frequency.
+- It serves both sides: the truth (true site, real pointing) and the observer (assumed site, nominal pointing). Both are
+  ephemeris and receiver settings, so the ground-truth rule holds.
+- `testBeamGain` (Claude's run, 10 Dec; not Jasper's): 7 checks, ALL PASSED. Culmination 6·10⁻¹¹° off the axis; zenith
+  angle against the textbook formula 2·10⁻¹³°; angle from the axis against the law of cosines 1·10⁻¹¹°; half power at
+  ψ = FWHM / 2 and a pass of 0.5576 h (0.5575 h by the small-angle rule); the second beam 20° along the track at
+  H = 34.868°, 2.318 h later; the sidereal period to 1·10⁻¹⁰; refused inputs. `checkcode` clean on both files.
+- Note: the second beam on the pulsar's track is at H = 34.9°, not the 33.5° used since 23 Nov. 33.5° is where the pulsar
+  is 20° from the zenith; with the panel's normal tilted onto the culmination point the beam is 20° from that point.
+
+**Track 2: `tests/expNavPanel.m`** (new; an experiment, not a unit test): the geometry study with `navFit` 'Predict' at
+5 m². One TOA per pass; SNR_pass = K √(∫g² dt), with K = 26.0 per √h scaled from the simulated pass of 24 Nov
+(11.5 and 459 µs at 3 m²). A schedule with one or two hour angles is rank-deficient, so four extra TOAs with an error of
+1 s keep the matrix invertible (a prior of about 5·10⁵ km; an axis above 10⁴ km is reported as not determined). My first
+version read garbage from the singular inverse (0.0 km for one beam); the weak prior fixed that.
+
+Results (Claude's run; predictions on a scaled sensitivity, a perfect clock, B0329+54, 52° N):
+
+| Configuration | TOAs | Result |
+|---|---|---|
+| One pass | — | 33.5 min between half-power points, worth 0.420 h, SNR 16.8, TOA 314 µs; beam 2: SNR 15.8, 334 µs |
+| One beam, 30 d | 30 | no axis determined |
+| Two beams, 30 / 100 / 365 d | 60 / 200 / 730 | 72.2 / 39.5 / 20.7 km along [east 0.954, radial 0.300]; the other axis not determined |
+| Panel turned 180° halfway, 60 / 200 / 365 d | 120 / 400 / 730 | east 39.0 / 21.4 / 15.8 km; radial 170 / 93 / 69 km; north 216 / 118 / 88 km |
+| Five hour angles a day (a mount), 30 d | 150 | east 20.9, radial 64.0, north 81.2 km |
+| Followed above 20° (19.6 h a day), 30 d | 8070 | east 5.7, radial 7.2, north 9.1 km |
+
+Sensitivities of the two-beam case (noise-free fits): a delay between the two beams' paths moves the estimate by 0.86 km
+per µs; a daily clock line by up to 0.51 km per µs over 30 days, 0.39 over 100, 0.00 over a year (it slips through a full
+cycle against the sidereal day). With the constant known and the height known: one beam gives 382 km along north only;
+two beams 51 km along [east 0.93, north −0.36] and 409 km across after 30 days, 14.7 and 117 km after a year.
+
+These replace my Python arithmetic of the afternoon (75 / 41 / 21 km; 40 / 184 / 233 km): the same within 8 %, the
+difference being the second beam's hour angle.
+
+**Next in track 3, not started:** the pass in `runScenario` (truth: `simulateFold` 'FluxScale' = g at the true site;
+observer: the pass's sub-ints weighted by the expected g and merged into one TOA), which needs one more small function
+to weight sub-ints exactly, and a design point for 5 m².
+
+**Track 3, second step: `functions/weightSubints.m`** (new) with `tests/testWeightSubints.m` (new).
+- Physics: when the pulsar's strength per sub-int is predictable (the beam's gain g_j), the best linear sum weights each
+  sub-int by g_j. A fold stores sums, so a weight is a scaling: sum and weight by w, weight2 and weightX by w². After
+  `mergeSubints` the merged profile is Σ w sum / Σ w weight and the noise model holds with weight2 = Σ w² weight2, so the
+  stated error bar stays exact.
+- `testWeightSubints` (Claude's run, 10 Dec): 4 checks, ALL PASSED. Weights of 1 change nothing, bit for bit. The merged
+  sums equal the formulas to rounding. 300 simulated passes through a Gaussian beam (41 sub-ints over twice the half-power
+  width, −30 dB at the peak): SNR 14.3 weighted against 12.1 equal, ratio 1.182 where √(Σg²)·√N / Σg = 1.185; the spread
+  of (TOA − truth)/σ is 0.928 weighted and 0.986 equal; no bias (mean z −0.06). `checkcode` clean.
+- A first version of the header said "27 % more" for the wide window; the number is 17 % (computed, then corrected).
+
+**Track 3, third step, running:** a coder subagent wires the pass into `runScenario.m` from a written spec (a `beam`
+settings struct, default off and bit-identical; truth by `simulateFold` 'FluxScale' = g at the true site; the observer
+weights by g at the assumed site, merges a pass into one TOA; a design point "array5m2", not the default). Its acceptance
+tests: a regression against the committed script with the mode off, and a 30-day two-beam run that must reproduce
+`expNavPanel` (60 TOAs, SNR about 16.8 and 15.8, 314 and 334 µs, the axis to about 72 km). I review its diff before
+anything is called done.
+
+**Track 1, the first draft came back and was reviewed.** `docs/navigation_new.html`: Sections 10.1, 10.2 and 10.5 in full
+(818 words of text, 11 numbered equations, 4 figures), the other five as a heading with their question. New figure scripts
+`gen_navnew_los.py`, `gen_navnew_day.py`, `gen_navnew_fit.py`, `gen_navnew_mix.py`. My review: I read all three sections
+and looked at the four figures in the preview; the formulas render (no KaTeX error), and the signs follow the code. The
+subagent checked (10.2) against `navFit`'s rows numerically (1·10⁻¹⁹ s) and found the same sign error in the outline's
+(10.8). Its further findings, kept for later:
+- Figure 10.6 shows the run of 23 Nov (3 m², the pulsar followed), labelled as such; it should be replaced by the
+  two-beam run once that exists.
+- `navFit` uses the plain Earth rotation angle with J2000 coordinates, while `delayModel` with 'Ephemeris' uses the
+  precessed axis: about 0.35° of hour angle in 2026, by its estimate 0.6 km on a 100 km offset; not run. This is the parked
+  item "the Earth's real axis in the fit's rows".
+- The scripts' README and the changelog have no rows for the new figures yet (outside its brief).
+The same subagent was then asked for Sections 10.3, 10.4, 10.6, 10.7 and 10.8 with the numbers of `expNavPanel`, all
+labelled predictions.
+
+Tooling: port 8765 was taken by another project's docs server, so `.claude/launch.json` got a second entry, `docs-alt`
+on port 8766.
+
+**Track 3, third step, back and reviewed: the pass in `runScenario.m`** (coder subagent; I read its whole diff, 155 lines
+added and 18 removed apart from indentation, and its three validation outputs).
+- What it added: the design point "array5m2" (3.87·10⁴ Jy, channels 33–80; not the default); a settings struct `beam`
+  (off by default: `fwhmDeg` 4.86, `hourAngleDeg` [0 34.87], `gain` [1 cos 20°], `windowFWHM` 1); with `beam.on` (it needs
+  `motion.on`) one window per day and beam, centred on the hour angle at the assumed site; truth by `simulateFold`
+  'FluxScale' = beam gain × `beamGain` at the true site; the observer weights by `beamGain` at the assumed site
+  (`weightSubints`), merges the window into one TOA (`mergeSubints`), `foldToTOA` as before; the result file tagged
+  `_beams`; each TOA records `beam` and `wSub`. Two local functions, `beamWindows` and `mergeWindow`.
+- Regression with the mode off (the committed script against the new one, B0329+54, 2 days, with and without motion):
+  every common field of every group identical; file names unchanged. `checkcode`: no message before or after.
+- The 30-day two-beam run at 5 m² (true site 100 km east, perfect clock; scratch output, Claude's run):
+
+  | | Predicted (`expNavPanel`) | Simulated |
+  |---|---|---|
+  | TOAs | 60 | 60, all good |
+  | SNR per pass, beam 1 / 2 | 16.8 / 15.8 | 16.65 / 15.48 |
+  | TOA error, beam 1 / 2 | 314 / 334 µs | 317 / 342 µs |
+  | Spread of (TOA − truth)/σ | 1 | 1.16 (60 values); 1.06 ± 0.035 on 400 TOAs of a 200-day run |
+  | Axis | [east 0.954, radial 0.300] | the same |
+  | Stated error along it | 72 km | 73.8 km |
+  | Estimate | truth 95.4 km | 71.8 km, 0.32 stated errors low; on the true residuals 95.31 km |
+
+- **A fix of mine after the review.** My spec had the TOA's time tag averaged with the true gain in the weights. The fit
+  takes that time, so truth leaked into an observer quantity. It is now the observer's own: the sub-ints' times weighted
+  by the expected gain squared. The true residual's average keeps the true gain, which is the simulator's bookkeeping.
+  The validation is being rerun on the edited file.
+- **An open point the coder found and left for a decision.** `makeTrajectory('fixed', …, 'OffsetENU', …)` moves the
+  point but keeps the east-north-up frame of the base latitude and longitude. So the true site 100 km east carries the
+  assumed site's frame, and the gain at the true site equals the expected one: the pass that the true site has 6 minutes
+  earlier is not in the truth. A scratch what-if with the true site's own frame gives SNR 15.96 / 14.82 (4 % lower),
+  331 / 357 µs, a stated error of 77 km, and the true signal 2.9 minutes before the observer's tag; the noise-free fit
+  is then 0.26 km off on 95.4 km, which a second pass from the new site would remove. Two ways to close it: the frame at
+  the offset point inside `makeTrajectory` (a validated function; today only `navFit`, on assumed sites without an offset,
+  and `beamGain` read that frame), or a local frame in `runScenario`. Neither is done; Jasper's decision.
+- Not run: the SDR clock with beams; J0437 in beam mode.
+- The rerun after my time-tag fix (`validate_after_timetag.txt`, Claude's run): the same numbers as before the fix, as
+  they must be while the true gain equals the expected one (71.8 km against 95.4 km with a stated 73.8 km; the noise-free
+  fit 95.31 km; with no offset SNR 16.65 / 15.48 and 317 / 342 µs).
+
+## Later on 10 Dec: the frame of an offset site, the full draft of the page
+
+**`makeTrajectory`: an offset site carries its own frame** (Jasper: "yeah, fix that in maketrajectory").
+- Physics: a site moved by 'OffsetENU' has its own horizon. 100 km east at 52° N is 1.46° of longitude, so its east,
+  north and up are turned by that much and its zenith points 0.90° away from the base's. A beam fixed to the ground at the
+  true site is fixed in that frame.
+- Change: after the point is moved, `enu` is the frame at the moved point (a local function `frameAt`: geodetic latitude
+  by the fixed-point iteration, and the longitude). With no offset the code path and the frame are the old ones, bit for
+  bit. `params` keeps the inputs. Header updated.
+- `beamGain`: the hour angle it reports now uses the site's own longitude, read from its east vector, instead of
+  `params.Lon` (the same number for a site without an offset).
+- `testMakeTrajectory`, new check 4: a site built directly at the moved point's coordinates (from the test's own inverse,
+  a different iteration) has the same point to 1·10⁻⁹ m and the same frame to 1·10⁻¹⁶, for three offsets; longitude
+  +1.4557° (1.4561° by the arc formula), zenith turned 0.8964°; no offset: bit-identical. ALL PASSED, with `testBeamGain`
+  (7 checks) and `testNavFit` (12 checks) in the same session (Claude's runs). `checkcode` clean.
+- Who reads that frame: `navFit` (assumed sites, which have no offset) and `beamGain`. So no existing result moves.
+- `runScenario.m`: the header's "Open point" is replaced by what now happens.
+
+**The two-beam run again, with the true site's own frame** (`validate_after_frame.txt`, Claude's run; 30 days, 5 m², the
+true site 100 km east, perfect clock): 60 TOAs, all good; SNR 15.96 / 14.82 (4 % below the run without an offset: the
+true pass is about 6 minutes before the one the observer weights for; SNR with these weights over SNR with the true gain
+as weights = 0.960); TOA errors 331 / 357 µs; spread of (TOA − truth)/σ 1.16; the fit states 77.0 km along
+[east 0.954, radial 0.300] and finds 70.6 km for a truth of 95.4 km (0.32 stated errors low); on the noise-free residuals
+95.67 km, 0.26 km off, because the observer's time tag sits 2.9 minutes after the signal's own; a second pass from the
+fitted site would remove that. With no offset: 16.65 / 15.48, 317 / 342 µs, stated 73.7 km, as before. These reproduce the
+coder's scratch what-if to the digit.
+
+**The page draft is complete** (`docs/navigation_new.html`, not linked, not pushed): eight sections, 22 numbered equations,
+9 figures (`gen_navnew_los`, `_day`, `_sky`, `_map`, `_axis`, `_fit`, `_mix`, `_bars`, `_budget`), about 2080 words of
+running text, a Symbols table and a Summary box. My review: I read every section's text and looked at all nine figures in
+the preview; no KaTeX error; I added the simulated check run to 10.7 and the new state of the beam pass to 10.8, and
+split Eq. (10.11) over two lines so that no equation overflows a narrow window. The subagent's notes, kept:
+- (10.17) is 287 m per second of UT1 with the WGS84 radius (286 with a sphere of 6371 km).
+- The oscillator bars of Figure 10.8 use the 24 Nov log's microsecond ranges times 0.51 km per µs (70–701 km for a
+  temperature-compensated crystal, 0.15–0.77 km for an oven oscillator): estimates, not the panel's reference.
+- Figure 10.6 still shows the followed run of 23 Nov at 3 m², labelled so.
+- Three figure scripts hold numbers typed in from `expNavPanel.txt` (`_map`, `_bars`, `_budget`).
+- Not done yet, on purpose: the scripts' README rows and a changelog row (when the draft replaces the page); the old
+  page's what-if and ship material to the history page; the roadmap has no anchors on the R rows.
+- Every other docs page still says about 3 m².
+
+A full `runAllTests` on the evening's code was started after these changes; its result follows.
+
+## The draft becomes the navigation page (Jasper: "you can commit it to the main docs, it will be better than the old ones anyway. We can iterate from there. Make sure to remind me to read it when i chat again tomorrow")
+
+- `docs/navigation.html` is now the page written today. The page before it is `docs/navigation_old.html`, with an
+  "archive" badge and a note box that says what it was written for; it is not in the sidebar, and the new page's History
+  box and note box link to it.
+- Links from other pages: 19 links to the old page's ship, filter, planning and first-result sections now point to the
+  archive. The new page has anchors for the four ids that still apply (`navfit`, `averaged`, `fixedbeams`, `next`), so
+  every link into either page resolves (checked by script: no broken link, tags balanced, no duplicate id).
+- Figure list: rows for the nine `gen_navnew_*.py`; the six older navigation scripts are listed under the archive.
+- Tests page: rows for `testBeamGain` and `testWeightSubints` ("Claude's run, 10 Dec").
+- Commits: `d666c70` the code (`beamGain`, `weightSubints`, the beam mode of `runScenario`, `makeTrajectory`'s frame,
+  the tests, `expNavPanel`); then `api.html` regenerated from it (45 functions) and a second commit with the docs, this
+  log, the outline and the second preview entry in `.claude/launch.json`. Not pushed: he said commit, and a push now
+  publishes the docs.
+- Left for the iteration, known: the tests page still counts 33 tests and its Figure 2 lists 33; other pages still say
+  about 3 m² and describe the followed pulsar; the roadmap's R1 row is not updated; Figure 10.6 shows the run of 23 Nov;
+  about a dozen pages still mention the ship's filter in their text, with their links now going to the archive.
+- A reminder for the next session is in the memory: remind him to read the new page.
+- Another session's untracked log (`logs/2026-12-10_dm-limits.md`) was left alone.

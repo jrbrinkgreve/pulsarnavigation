@@ -893,7 +893,7 @@ samples of <a href="#iq">stage 4</a> · the observer estimates it in the predict
 receiver board is the Real Digital RFSoC 4x2. Its own reference is a 48 MHz crystal, listed at ±15 ppm, and at ±25 ppm over temperature <a class="cite" href="references.html#ref-rfsoc4x2_manual">[65]</a>. Left uncorrected, 15 ppm is 1.3 s a day. The board also takes an external 10 MHz
 reference, and its sample clocks then follow that reference. The simulations on this site draw the rate within ±2 ppm, the class of a temperature-compensated crystal. Left uncorrected, that is up to about 170 ms a day. <code>makeClock</code> draws one
 realization of the clock's error over time, for the simulator's truth. The observer never sees it; its navigation filter estimates the
-clock's offset and rate instead (<a href="navigation.html#navfilter">stage 10</a>). In the voltage chain every time stamp is exact, and a
+clock's offset and rate instead (<a href="navigation_old.html#navfilter">stage 10</a>). In the voltage chain every time stamp is exact, and a
 run lasts seconds. The clock matters over hours and days, so the fast simulator applies it, through
 <a href="simulator.html#truth"><code>trueResiduals</code></a>.</p>
 
@@ -1143,7 +1143,7 @@ to 1 ms in offset and 10⁻⁹ in rate. By default it then tracks the clock day 
 <code>navFit</code> and the clock model, and folds the next day with the predicted clock. In the 30-day run at the array's design point (B0329+54 followed through its pass, the what-if of a tracking mount; Claude's run, 23 Nov) it keeps 2631 of 2634 TOAs,
 and the east estimate moves by 3 km against an error bar of ±9.4 km (<a href="navigation.html#navfit">navigation</a>). In <code>runShip</code> each
 seed draws its own clock, and the observer's filter carries the clock's offset and rate. With a calibrated start the port calibration's errors, 1 ms and 10⁻⁹, are drawn and given to the filter as <code>'ClockPrior'</code>
-(<a href="navigation.html#ship">navigation</a>).</p>
+(<a href="navigation_old.html#ship">navigation</a>).</p>
 <p>The clock the observer has not estimated then stays at a few hundred µs (108–420 µs rms per week in that run). That is harmless for B0329+54's 6.6 ms pulse, but
 too much for J0437's 0.14 ms.</p>
 
