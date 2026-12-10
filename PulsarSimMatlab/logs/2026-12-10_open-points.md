@@ -328,3 +328,17 @@ Suggested to him: keep the known-height step of D6, shelve the cold-start search
 predictor (each pass gives a TOA at SNR 11; the site is known to the beam width, since B0329+54 only crosses the beam if
 the tilt is right to about 3°); order: (1) a geometry study with `navFit` 'Predict', (2) the fixed-beam pass in the fast
 simulator (G9 / R1), (3) `navFit` for that input (height prior, per-pulsar rate, the gate). His answer is open.
+
+## Later on 10 Dec: repository housekeeping and the docs as a website
+
+- `b26b405`: `CLAUDE.md` and `.gitignore` taken out of the repository (Jasper: "can you put the claude.md in gitignore?",
+  "and also hide the gitignore on git?", "Yes, push it"). Both stay as local files; `.gitignore` lists itself and
+  `CLAUDE.md`, so the rules still work on this Mac. A fresh clone has no ignore rules. Earlier commits still show both
+  files. `PulsarSimMatlab/.claude/.gitignore` and the agent files there are still tracked (not asked).
+- `936e21f`: the docs are published with GitHub Pages at https://jrbrinkgreve.github.io/pulsarnavigation/ (Jasper: "can i
+  view the docs on my phone?", "Yes, set it up"). `.github/workflows/docs-pages.yml` uploads `PulsarSimMatlab/docs` on
+  every push to `main` that changes it (and by hand from the Actions tab); Pages was switched on for the repository
+  with the build type "workflow". First run succeeded; the home page, three stage pages, the stylesheet, `nav.js` and
+  the formula library answer 200, and the changelog rows of 10 Dec are on the live site. Not checked: the look on an
+  actual phone.
+- For the maintenance page later: the site now has a public address, and a push is a publication.
