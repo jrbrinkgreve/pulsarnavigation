@@ -74,9 +74,9 @@ Name-value options:
                   [1.2e9 1.6e9]; NChan equal channels across it; one channel = the band
                   average). Evaluated at each sub-int's mid time, so sub-ints should be
                   short against the scintle time (warning above timescale/5). Own random
-                  stream (the noise draws are unchanged). J0437 at 1.4 GHz (IAR 2020,
-                  rescaled from Keith et al. 2013): bandwidth ~740 MHz, timescale ~2290 s,
-                  varying notably between epochs.
+                  stream (the noise draws are unchanged). J0437 at 1.4 GHz (Sosa Fiscella
+                  et al. 2021, rescaled from Keith et al. 2013): bandwidth ~740 MHz,
+                  timescale ~2290 s, varying notably between epochs.
   'Bnoise'        [Hz] noise-equivalent bandwidth of the detected power of one
                   channel: scalar or one per channel (default 391.6e6, the full
                   band with its dedispersion taper; channel path 3.0596e6, the

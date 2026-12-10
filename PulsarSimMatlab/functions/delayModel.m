@@ -25,7 +25,7 @@ Name-value options:
   'Ephemeris' [] (default): the analytic Earth below. A loadEphemeris struct (JPL's DE440): the
              geocentre, its velocity and the Sun from the file, read at TDB = TT + the Einstein
              term (block D5b), and that term (TDB - TT) integrated from the file (D5c, to ~2 us,
-             against the analytic two terms' ~60 us), and the site turned with the Earth's real
+             against the analytic two terms' ~33 us), and the site turned with the Earth's real
              axis: IAU 2006 precession, the leading nutation terms and apparent sidereal time
              (D5d; ~40 km at the site in 2026 without them); 'Moon' and 'Planets' then do not apply.
   'DeltaT'   TT - UT1 [s] for the Earth's rotation (default 69.184: TT - UTC since 2017, with
@@ -151,8 +151,9 @@ end
 
 % =====================================================================================
 function dt = tdbMinusTT(t)
-%TDBMINUSTT  TDB - TT at the geocentre [s]: its two largest terms (the clock's varying rate along the
-% Earth's eccentric orbit; g the Earth's mean anomaly).
+%TDBMINUSTT  TDB - TT at the geocentre [s]: the two terms of the Earth's own eccentric orbit (the
+% clock's varying rate along it; g the Earth's mean anomaly). The planets' terms are left out; the
+% largest is Jupiter's, 22 us (Kaplan 2005, eq. 2.6).
 g = deg2rad(357.53 + 0.98560028 * (t / 86400));
 dt = 1.657e-3 * sin(g) + 1.4e-5 * sin(2*g);
 end

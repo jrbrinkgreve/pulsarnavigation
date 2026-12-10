@@ -94,7 +94,7 @@ end
 fprintf('  receiver runs: %.0f s\n', toc(tAll));
 
 % ---- 2.-4. Cases ------------------------------------------------------------------------------
-rhoDB = [-5 -10 -20 -30 -40 -50 -54 -60];
+rhoDB = [-5 -10 -20 -30 -38 -40 -44.2 -50 -54 -60];   % -38.0, -44.2: B0329+54, J0437 at the design point
 res = struct('edges', {}, 'excision', {}, 'guard', {}, 'periodic', {}, 'blanked', {}, 'Lpeak', {}, ...
     'Lflank', {}, 'pulse', {}, 'dMeas', {}, 'dPred', {}, 'dSyn', {}, 'rho1us', {}, 'L', {});
 for c = runCases

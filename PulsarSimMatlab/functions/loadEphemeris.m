@@ -4,9 +4,9 @@ function eph = loadEphemeris(file)
 %{
 delayModel's analytic Earth orbit is good to about 1e4 km (~30 ms of Roemer delay). In a simulation
 that error cancels, because the truth and the observer share the model; real TOAs need the Earth's
-true position. JPL's DE440 gives it to well below a metre for the present era. This reads JPL's
-binary file (de440s.bsp from NAIF: 1849-2150, 32.7 MB; data/ephem/) once and returns functions
-that evaluate it:
+true position. JPL's DE440 gives it to a few hundred metres for the present era (the frame tie of
+0.2 mas, Park et al. 2021; about 0.5 us of light time). This reads JPL's binary file (de440s.bsp
+from NAIF: 1849-2150, 32.7 MB; data/ephem/) once and returns functions that evaluate it:
 
   eph = loadEphemeris(fullfile(dataDir, "ephem", "de440s.bsp"));
   [r, v] = eph.earth(t);              % the geocentre relative to the SSB [3 x N, m and m/s]
@@ -30,13 +30,13 @@ relative to the EMB (3), the EMB relative to the SSB (0).
 TDB - TT at the geocentre (block D5c), from the same file: a clock on the Earth runs slow by its
 speed and the Sun's and planets' potential, relative to the barycentre's time, so
   d(TDB - TT)/dt = (v_E^2 / 2 + U) / c^2 - L_C,   U = sum GM_i / |r_E - r_i| (Sun, Moon, planets),
-with L_C = 1.48082686741e-8 the IAU's mean rate (Resolution B3, 2006), so that TDB keeps pace with
-TT on average. Integrated with the trapezoid rule on a 6-hour grid over the whole file (1 s; 12 ns
-from a 12-hour grid) and evaluated by a cubic spline. GM values: DE440's (Park et al. 2021). The
+with L_C = 1.48082686741e-8 the IAU's mean rate (IAU 2000 Resolution B1.5, from Irwin &
+Fukushima 1999), so that TDB keeps pace with TT on average. Integrated with the trapezoid rule on
+a 6-hour grid over the whole file (1 s; 12 ns from a 12-hour grid) and evaluated by a cubic spline. GM values: DE440's (Park et al. 2021). The
 constant: the mean of the USNO series (Kaplan 2005, USNO Circular 179, eq. 2.6, good to ~10 us)
 over 2000-2050, which the integral follows to 2.2 us rms there. (Fairhead & Bretagnon's series is
-this integral expanded analytically; delayModel's analytic model keeps only its two largest terms,
-up to 60 us off.)
+this integral expanded analytically; delayModel's analytic model keeps only the two terms of the
+Earth's own orbit, up to 33 us off the USNO series.)
 
 Output eph: earth, sun, moon, emb (@(t) [r, v]), state (@(target, center, t) [r, v]), tdbMinusTT
 (@(t) TDB - TT at the geocentre [s]), span [t1 t2] (s TDB since J2000, covered by all segments),
