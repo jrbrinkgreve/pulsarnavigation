@@ -82,3 +82,32 @@ yet. Also, the equation numbering seems off".
   equations stay without a number, as side results do on other pages.
 - Checks: labels on the page (8.1) to (8.16) in order; both figure scripts rerun in the scratchpad and their output
   equals the page's figure blocks; 1492 links, none broken; no KaTeX or console errors.
+
+## The noise covariance and `weightX` (same day, after commit f8c9044)
+Jasper: "can you extend this part a bit mathematically?, i want to motivate why we do the weightX processing", about the
+paragraph "Eq. (8.11) still needs the noise covariance Cov". The physics and the plan were shown first; his answer:
+"Yes, write it" (with the equation numbered).
+- The paragraph is now four. (1) The two noise models, as before. (2) The fold splits each time bin between its two
+  nearest phase bins, p_j = Σ_k a_kj·x_k/W_j, so neighbours share time bins; new Eq. (8.12): Cov_jj = σ_j²·W2_j/W_j²,
+  Cov_j,j+1 = σ_j·σ_j+1·WX_j/(W_j·W_j+1), with W = Σ a, W2 = Σ a², WX = Σ a_kj·a_k,j+1 (the lines for `v` and `cv` in
+  `fitOne`). (3) With n time bins per phase bin the weights are n, 2n/3, n/6: variance (2/3)·σ²/n, correlation ¼.
+  Because (1 − f)² + f² + 2f(1 − f) = 1, Σ_j (W2_j + 2·WX_j) = Σ_j W_j: the third that the variances lose is in the
+  covariances. For d_j+1 ≈ d_j, dᵀ·Cov·d ≈ (σ²/n)·Σ d_j²·(2/3 + 2·1/6) = (σ²/n)·Σ d_j² (unnumbered). (4) So the error
+  bar does not depend on the assignment; with `weight2` alone it is √(2/3) = 0.82 of the true one, the 18 % of step two.
+- Numbering: the old (8.12) to (8.16) are now (8.13) to (8.17) (8 mentions on the page; no figure script, other page
+  or code cites them).
+- Numerical check (Python, `weightx_check.py` in the scratchpad; 2048 phase bins, 0.96 µs time bins, 10 ms period, 40
+  turns, 600 noise folds): W2/n 0.6667, WX/n 0.1667, WX/W2 0.2500; Σ(W2 + 2·WX)/ΣW = 1 to 12 digits; dᵀ·Cov·d with
+  the lag term against independent bins of variance σ²/n: 1.0000; without the lag term against with: 0.6667; measured
+  var(p)·n 0.6671, cov·n 0.1666; measured scatter of Σ d_j·p_j against the prediction 1.011 ± 0.029 with the lag term
+  and 1.238 without (expected √1.5 = 1.22).
+- Not covered in the text: the code takes σ_j·σ_j+1 for the shared time bins of two neighbours (their model values
+  differ a little on the pulse), and a profile summed over channels adds the channels' covariances.
+- Checks: labels (8.1) to (8.17) in order; 1493 links, none broken; no KaTeX errors; no sideways scroll. Changelog row
+  added. The docs preview server had stopped and was started again.
+
+## The reference mismatches, reviewed by a separate session (same day)
+Jasper: "also, let a subsession go over the reference mismatches while we work on this". A separate session rechecked
+every open mismatch against its source and wrote verdicts and proposed wordings to
+`logs/2026-11-24_reference-mismatches-review.md` (eleven items, fifteen yes-or-no questions at its end). It changed no
+page and no code. Its verdicts were not checked again in this session; the edits wait for Jasper's answers.

@@ -4249,6 +4249,16 @@ comes from channels of unequal pulse amplitude against a fit that assumes equal 
 than the scintillation time. Tail fractions at the design point, B0329+54: 1.34 % beyond 3σ, 0.36 % beyond 4σ, 0.14 % beyond 5σ.
 Log: `2026-11-24_fixed-panel-and-two-findings.md`.
 
+*Measured on the sky, 24 Nov 2026 (Jasper).* Asked whether the 3 m² and the 70 K were measured for the whole beamformed panel on
+the sky: "yes". So the sensitivity 0.043 m²/K (SEFD 6.4·10⁴ Jy) is a measurement of the panel as built, with the analogue sum's
+losses inside it. How it was measured (source, date, which beam, which band) is not known here. From the literature research of
+the same day: with the array term measured, the remaining published loss terms (residual interference, digitisation, template and
+polarization) leave 0.90 (0.74–0.98) of nominal, SNR 10.4 (8.6–11.3) per pass instead of the simulated 11.5 (estimate; before red
+noise, for which no published figure exists for a fold with an ephemeris, and before the pulsar's own ±50 % per pass). SNR 7 per
+pass needs an SEFD of at most 1.05·10⁵ Jy. The clock for the first detection (external reference, or the crystal with a period
+search) is open: Jasper, "not sure yet, will provide later". Log: `2026-11-24_detection-literature.md`; risk register, section of
+24 Nov.
+
 *Time per TOA* (radiometer equation SNR = (S_mean/SEFD)·√(n_pol·B·t)·√((P − W_eq)/W_eq),
 n_pol 2, B 400 MHz, target SNR 7 from the threshold sweep). P, DM, W50, S₁₄₀₀ from the
 **ATNF catalogue v2.6.5** (queried 6 Oct 2026; all pulsars with S₁₄₀₀ > 25 mJy plus MSPs

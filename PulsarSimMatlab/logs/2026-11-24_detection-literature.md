@@ -96,6 +96,23 @@ Jasper, asked whether to add the findings to the register: "Yes, update it". Ite
 - Docs: not changed. The pages name the register as the record of 2 Nov (39 scenarios) and were not changed for the
   updates of 21 and 23 Nov either.
 
+## Later on 24 Nov: Jasper's answers to the open points
+
+Jasper: "open points: 1: yes, 2: not sure yet, will provide later when I know, 3: push it!"
+
+1. Whether the 3 m² and the 70 K were measured for the whole beamformed panel on the sky: **yes**. Candidate item 1 and
+   action R16 are answered for the sky measurement. Of the two cases in finding 4 the second applies: 0.90 (0.74–0.98)
+   of nominal, SNR 10.4 (8.6–11.3) per pass (estimate). In the risk register FM-14 goes back from 12 to 9, because the
+   higher rating rested on this not being known. Not known to me: how the measurement was made (source, date, which
+   beam, which band). The Sun crosses neither beam of a zenith-facing panel at 52° N, so it was presumably made with
+   the panel tilted or on another source (my inference). The record of that measurement is what a later instrument
+   paper needs as its SEFD independent of the pulsar.
+2. The clock for the first detection (R19): open, Jasper will say when he knows.
+3. Pushed: `b37eed6` is on GitHub.
+
+Recorded in: the risk register (FM-14's row, a paragraph in the section of 24 Nov, the Open list), notes §11
+("Measured on the sky, 24 Nov 2026"), and this log. The report in `reports/` is not changed; it gives both cases.
+
 ## Not verified
 
 The sources were read through the fetch tool's summaries in both rounds; nothing was read from a PDF. Six sources are
