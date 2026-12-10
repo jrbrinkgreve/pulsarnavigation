@@ -297,3 +297,34 @@ sentence"; on the unchecked items: "if nothing is needed now, thats fine isn;t i
 - Not in the repository: `logs/2026-11-25_pending-okays.md` (git-ignored since `9c5f46c`, another session's commit) and
   everything under `data/` and `.claude/runs/`.
 - The full `runAllTests` was still running at the time of the commits; its result and the tests page follow.
+
+## The full test run (D2, F1, F2; Claude's run in Jasper's place)
+
+Jasper: "D2: you can run it this one time, by matlab is being annoying again"; "f1/2: can include it with the d2 run".
+`matlab -batch "run('tests/runAllTests.m')"`, on the code of commit `0a60e12` (the run started before the commit; the files
+were the same): **33 of 33 passed, 29.4 min**. Longest: `testOptimalTOA` 327 s, `testFrontEndFaults` 287 s, `testDetectRFI`
+272 s, `testBlankingWeights` 238 s, `testFoldFaults` 206 s, `testSimulateFold` 120 s, `testNavFit` 105 s. `testRFIChain`
+(slow) was skipped as designed. Output: `.claude/runs/2026-12-10_runAllTests/runAllTests.txt`.
+
+It also covers the comment-only edits of today in `delayModel.m`, `loadEphemeris.m`, `simulateFold.m` and `pipelineParams.m`.
+
+Tests page: the badges of `testNavFitFaults`, `testFrontEndFaults` and check 12 of `testNavFit` went from "Claude's run"
+(written) to "Claude's run in Jasper's place, 10 Dec" (validated). That label is my reading of his "this one time"; the
+earlier case of this kind is notes §5.22 (19 Oct). The question of D2 itself, whether his run of 5 Nov was the full set,
+is not answered by this; it no longer matters, since every test has now passed in one run.
+
+## Navigation: the overview given to Jasper (10 Dec; nothing built or changed)
+
+Read for it: the proposal of 4 Nov, the handover of 13 Nov, the logs of 23 and 24 Nov, `navFit.m` as it is. The point made:
+the D6 plan was written for the old array following its pulsars; with the fixed panel each beam sees a pulsar at one hour
+angle a day. A covariance sum of my own (Python; the daily-sine model, one constant, a perfect clock; B0329+54 at 52° N; TOA
+errors 461 and 492 µs per pass) reproduces the simulated two-beam results (110 km at 30 d against 108; 61 km at 100 d
+against 59) and gives, not simulated: the panel turned 180° halfway through 60 days (three hour angles) east 60 km, radial
+271 km, north about 340 km with the height known; two beams tilted to ±16.7° over 60 days, 77 km east only; a one-axis
+mount with five hour angles between ±60° over 30 days, east 31 km, radial 94 km, north about 120 km. The reason for the weak
+north: both beams look within 20° of the zenith, and a pulsar overhead measures height, not horizontal position.
+
+Suggested to him: keep the known-height step of D6, shelve the cold-start search, the no-threshold fit and the geocentre
+predictor (each pass gives a TOA at SNR 11; the site is known to the beam width, since B0329+54 only crosses the beam if
+the tilt is right to about 3°); order: (1) a geometry study with `navFit` 'Predict', (2) the fixed-beam pass in the fast
+simulator (G9 / R1), (3) `navFit` for that input (height prior, per-pulsar rate, the gate). His answer is open.
