@@ -1,110 +1,79 @@
 import numpy as np
-import scipy.io as sio
 from pathlib import Path
 from plotsvg import Ax
-# The fit on a simulated run (navigation_new.html, Figure 10.6): navFit's "self" model fitted to B0329+54's simulated TOAs
-# of a site 100 km east of the assumed one (runScenario motion run of 23 Nov 2026, Claude's run: the array's design point
-# "array3m2", about 3 m2, with the pulsar FOLLOWED through its pass - the what-if of a tracking mount, not the fixed panel -
-# and a perfect clock; local only: data/scenario/scenario_B0329_array3m2_clean_100d_motion_perfect.mat, needs scipy).
-# The fit is a port of navFit.m without a clock: the rows averaged over each TOA's sub-ints (toa.tSub, Eq. 10.14 with
-# equal weights), the unknowns dX, dY and one constant (Eq. 10.12), and the outlier mixture with eps = 0.02, k = 4
-# iterated to 1e-9 of the error (Eqs. 10.13, 10.15). navFit itself gave 91.2 +- 5.1 km east and +5.0 +- 6.5 km radial
-# after 100 days (expNavFit, 23 Nov 2026): the port prints the same numbers.
-# Left: the residuals minus the fitted constant, averaged in bins of hour angle, with the fitted and the true signal.
-# Right: the east component fitted to the first N days (the content of gen_navfit.py, now with the mixture).
+# The fit on a simulated run of the fixed panel (navigation.html, Figure 10.6): a year of both beams on B0329+54 at
+# 5 m2, the true site 100 km east of the assumed one, a perfect clock (runScenario with beam.on, design point "array5m2",
+# 365 days; Claude's run of 10 Dec 2026). The numbers are read from data/scenario/navpanel_fit_365d.txt (local only), which
+# .claude/runs/2026-12-10_beam/fit365.m wrote: per day the difference of the two beams' residuals with its error and its
+# true value, and navFit's estimate along the determined axis after the first N days with its stated error.
+# Left: the day's difference, beam 2 minus beam 1 (Eq. 10.8), averaged in blocks of 15 days, against its true value.
+# Right: the estimate along the axis against the number of days, with the fit's stated error, the truth, and the
+# predicted error of expNavPanel around the truth (72.2 km at 30 days, falling as 1 / sqrt(N)).
 root = Path(__file__).resolve().parents[3]
-R = sio.loadmat(root / 'data/scenario/scenario_B0329_array3m2_clean_100d_motion_perfect.mat', squeeze_me=True, struct_as_record=False)['R']
-G = [g for g in np.atleast_1d(R.groups) if g.good]
-t = np.array([g.tAbs for g in G]); r = np.array([g.resid for g in G]); s = np.array([g.sigma for g in G])
-c = 299792458.0; lon = np.radians(5)
-ra, dec = np.radians(R.motionTruth.psr.raDeg), np.radians(R.motionTruth.psr.decDeg)
-n = np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
-era = lambda tt: 2 * np.pi * np.mod(0.7790572732640 + 1.00273781191135448 * (np.asarray(tt, float) - 69.184) / 86400, 1)
-cT = np.array([np.mean(np.cos(era(np.atleast_1d(g.tSub)))) for g in G])     # the rotation, averaged over the sub-ints
-sT = np.array([np.mean(np.sin(era(np.atleast_1d(g.tSub)))) for g in G])
-tm = np.array([np.mean(np.atleast_1d(g.tSub)) for g in G])
-A = np.column_stack([-(cT * n[0] + sT * n[1]) / c, -(-sT * n[0] + cT * n[1]) / c, np.ones_like(t)])
-Q = np.array([[-np.sin(lon), np.cos(lon)], [np.cos(lon), np.sin(lon)]])      # rows: east, radial in terms of dX, dY
-
-def navfit(A, r, s, eps=0.02, k=4.0, maxIter=50):
-    """navFit.m's robust fit (no clock): returns p, cov, gamma, w."""
-    sc = 1 / np.sqrt(np.sum(A**2, axis=0)); As = A * sc
-    def wls(w):
-        C = np.linalg.inv(As.T @ (As * w[:, None]))
-        return C @ (As.T @ (w * r)), C
-    w = 1 / s**2; p, C = wls(w); gamma = np.ones_like(r)
-    for _ in range(maxIter):
-        u = (r - As @ p) / s
-        with np.errstate(all='ignore'):
-            core = (1 - eps) * np.exp(-u**2 / 2); wide = eps / k * np.exp(-u**2 / (2 * k**2)); gamma = core / (core + wide)
-        gamma[~np.isfinite(gamma)] = 0
-        w = gamma / s**2 + (1 - gamma) / (k * s)**2
-        pNew, C = wls(w)
-        step = np.max(np.abs(pNew - p) / np.sqrt(np.diag(C))); p = pNew
-        if step < 1e-9: break
-    return sc * p, np.outer(sc, sc) * C, gamma, w
-
-day = (t - t[0]) / 86400
-days = np.arange(1, 101); est = []; err = []
-for N in days:
-    m = day < N
-    p, C, _, _ = navfit(A[m], r[m], s[m])
-    est.append((Q @ p[:2])[0] / 1e3); err.append(np.sqrt((Q @ C[:2, :2] @ Q.T)[0, 0]) / 1e3)
-est, err = np.array(est), np.array(err)
-p, C, gamma, w = navfit(A, r, s)
-eq = Q @ p[:2] / 1e3; eqErr = np.sqrt(np.diag(Q @ C[:2, :2] @ Q.T)) / 1e3
-print(f'{len(t)} good TOAs, median sigma {np.median(s) * 1e6:.0f} us; 100 days: east {eq[0]:.1f} +- {eqErr[0]:.1f} km, radial {eq[1]:+.1f} +- '
-      f'{eqErr[1]:.1f} km, constant {p[2] * 1e6:.0f} us; {np.sum(gamma < 0.5)} TOAs flagged ({100 * np.mean(gamma < 0.5):.2f} %); '
-      f'30 days: east {est[29]:.1f} +- {err[29]:.1f} km')
+fit, dif = [], []
+for line in open(root / 'data/scenario/navpanel_fit_365d.txt'):
+    p = line.split()
+    if p and p[0] == 'FIT': fit.append([float(v) for v in p[1:]])
+    if p and p[0] == 'DIFF': dif.append([float(v) for v in p[1:]])
+fit, dif = np.array(fit), np.array(dif)
+N, est, err, tru = fit[:, 0], fit[:, 1], fit[:, 2], fit[:, 3]
+day, d, de, dt = dif[:, 0], dif[:, 1], dif[:, 2], dif[:, 3]
+print(f'{len(day)} days with both TOAs; difference: mean {d.mean():.1f} us, scatter {d.std(ddof=1):.1f} us, stated {np.sqrt(np.mean(de**2)):.1f} us, '
+      f'true {dt.mean():.1f} us; fit after {N[-1]:.0f} d: {est[-1]:.1f} +- {err[-1]:.1f} km for {tru[-1]:.1f} km; axis [{fit[-1, 4]:.3f}, {fit[-1, 5]:.3f}]')
 
 o = []
 def txt(x, y, s_, cls='sub', anchor='start'):
     return f'<text class="{cls}" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}">{s_}</text>'
-# ---- left: the residuals by hour angle, the fitted and the true signal -------------------------------------
-H = np.degrees(np.mod(era(tm) + lon - ra + np.pi, 2 * np.pi) - np.pi)
-aEq = np.cos(dec) / c * 1e9                                          # us per km
-sig = lambda Hd, e, rho: aEq * (e * np.sin(np.radians(Hd)) - rho * np.cos(np.radians(Hd)))     # Eq. (10.2), e and rho in km
-L = Ax(70, 56, 340, 220, (-180, 180), (-260, 260))
-o.append(txt(10, 18, f'All {len(t)} TOAs of 100 days, by hour angle', 'ttl'))
-o.append(f'<path class="grid" d="M{L.x0} {float(L.Y(0)):.1f} H{L.x0 + L.w}"/>')
-o.append(L.frame(xticks=[-180, -90, 0, 90, 180], yticks=[-200, -100, 0, 100, 200], xlab='hour angle H of the pulsar', ylab='mean residual − constant [µs]', xfmt='{:g}°'))
-Hc = np.linspace(-180, 180, 121)
-o.append(f'<path class="s2" d="{L.path(Hc, sig(Hc, 100, 0))}" style="stroke-dasharray:6 4"><title>the true offset, 100 km east</title></path>')
-o.append(f'<path class="s1" d="{L.path(Hc, sig(Hc, eq[0], eq[1]))}"><title>the fitted offset: {eq[0]:.1f} km east, {eq[1]:+.1f} km radial</title></path>')
-rc = (r - p[2]) * 1e6
-for b0 in range(-180, 180, 30):
-    m = (H >= b0) & (H < b0 + 30)
+# ---- left: the daily difference of the two beams' residuals --------------------------------------------------
+L = Ax(70, 56, 340, 220, (0, 365), (-300, 500))
+o.append(txt(10, 18, 'The day\'s difference: beam 2 minus beam 1', 'ttl'))
+for v in (-200, 0, 200, 400):
+    o.append(f'<path class="grid" d="M{L.x0} {float(L.Y(v)):.1f} H{L.x0 + L.w}"/>')
+o.append(L.frame(xticks=[0, 60, 120, 180, 240, 300, 365], yticks=[-200, 0, 200, 400], xlab='day', ylab='difference of the two residuals [µs]'))
+o.append(f'<path class="s2" d="M{L.x0} {float(L.Y(dt.mean())):.1f} H{L.x0 + L.w}" style="stroke-dasharray:6 4"><title>the true difference: {dt.mean():.0f} µs</title></path>')
+nb = 15
+for b0 in range(0, 365, nb):
+    m = (day > b0) & (day <= b0 + nb)
     if m.sum() < 3: continue
-    mu = np.sum(w[m] * rc[m]) / np.sum(w[m]); e_ = 1e6 / np.sqrt(np.sum(w[m])); X = float(L.X(b0 + 15))
+    w = 1 / de[m]**2; mu = np.sum(w * d[m]) / np.sum(w); e_ = 1 / np.sqrt(np.sum(w)); X = float(L.X(b0 + nb / 2))
     o.append(f'<path class="err" d="M{X:.1f} {float(L.Y(mu - e_)):.1f} V{float(L.Y(mu + e_)):.1f}"/>')
-    o.append(f'<circle class="s1f" cx="{X:.1f}" cy="{float(L.Y(mu)):.1f}" r="4.5"><title>{m.sum()} TOAs, H from {b0}° to {b0 + 30}°: {mu:+.0f} ± {e_:.0f} µs</title></circle>')
-# ---- right: the east component against the number of days ---------------------------------------------------
-P = Ax(510, 56, 310, 220, (0, 100), (0, 225))
-o.append(txt(450, 18, 'The east component fitted to the first N days', 'ttl'))
-for v in (50, 100, 150, 200):
+    o.append(f'<circle class="s1f" cx="{X:.1f}" cy="{float(L.Y(mu)):.1f}" r="4"><title>days {b0 + 1} to {b0 + nb}: {mu:+.0f} ± {e_:.0f} µs</title></circle>')
+wAll = 1 / de**2; muAll = np.sum(wAll * d) / np.sum(wAll); eAll = 1 / np.sqrt(np.sum(wAll))
+o.append(f'<path class="s1" d="M{L.x0} {float(L.Y(muAll)):.1f} H{L.x0 + L.w}"><title>the mean of all days: {muAll:.0f} ± {eAll:.0f} µs</title></path>')
+o.append(txt(L.x0 + 8, L.y0 + L.h - 26, f'mean of all days: {muAll:.0f} ± {eAll:.0f} µs', 'sub'))
+o.append(txt(L.x0 + 8, L.y0 + L.h - 10, f'true difference: {dt.mean():.0f} µs', 'sub'))
+# ---- right: the estimate along the axis against the number of days ------------------------------------------
+P = Ax(510, 56, 310, 220, (0, 365), (-100, 300))
+o.append(txt(450, 18, 'The offset along the axis, fitted to the first N days', 'ttl'))
+for v in (0, 100, 200):
     o.append(f'<path class="grid" d="M{P.x0} {float(P.Y(v)):.1f} H{P.x0 + P.w}"/>')
-o.append(P.frame(xticks=[0, 20, 40, 60, 80, 100], yticks=[0, 50, 100, 150, 200], xlab='days of TOAs, N', ylab='east component [km]'))
-band = np.concatenate([est + err, (est - err)[::-1]]); dd = np.concatenate([days, days[::-1]])
-band = np.clip(band, 0, 225)
+o.append(P.frame(xticks=[0, 60, 120, 180, 240, 300, 365], yticks=[-100, 0, 100, 200, 300], xlab='days of passes, N', ylab='offset along the axis [km]'))
+band = np.clip(np.concatenate([est + err, (est - err)[::-1]]), -100, 300); dd = np.concatenate([N, N[::-1]])
 o.append('<path class="s1band" d="M' + ' L'.join(f'{float(P.X(a)):.1f} {float(P.Y(b)):.1f}' for a, b in zip(dd, band)) + ' Z"/>')
-o.append(f'<path class="s2" d="M{P.x0} {float(P.Y(100)):.1f} H{P.x0 + P.w}" style="stroke-dasharray:6 4"><title>the true offset, 100 km east</title></path>')
-o.append(f'<path class="s1" d="{P.path(days, est)}"><title>the fit to the first N days</title></path>')
-for N in (30, 100):
-    x, y = float(P.X(N)), float(P.Y(est[N - 1]))
-    o.append(f'<circle class="s1f" cx="{x:.1f}" cy="{y:.1f}" r="4.5"><title>{N} days: {est[N - 1]:.1f} ± {err[N - 1]:.1f} km</title></circle>')
-    o.append(txt(x - (0 if N < 100 else 6), float(P.Y(est[N - 1] - err[N - 1])) + 26, f'{N} days: {est[N - 1]:.1f} ± {err[N - 1]:.1f} km', 'sub', 'middle' if N < 100 else 'end'))
+Nc = np.linspace(5, 365, 120); pred = 72.2 * np.sqrt(30 / Nc)
+for sgn in (1, -1):
+    o.append(f'<path class="thin" stroke-dasharray="2 3" d="{P.path(Nc, tru[-1] + sgn * pred)}"><title>the truth ± the predicted error, 72.2 km · √(30 / N)</title></path>')
+o.append(f'<path class="s2" d="M{P.x0} {float(P.Y(tru[-1])):.1f} H{P.x0 + P.w}" style="stroke-dasharray:6 4"><title>the truth along the axis: {tru[-1]:.1f} km</title></path>')
+o.append(f'<path class="s1" d="{P.path(N, est)}"><title>the fit to the first N days</title></path>')
+for a, b, c_ in zip(N, est, err):
+    o.append(f'<circle class="s1f" cx="{float(P.X(a)):.1f}" cy="{float(P.Y(b)):.1f}" r="3.5"><title>{a:.0f} days: {b:.1f} ± {c_:.1f} km</title></circle>')
+i30 = int(np.argmin(abs(N - 30)))
+o.append(txt(float(P.X(N[-1])) - 4, float(P.Y(est[-1] - err[-1])) + 18, f'{N[-1]:.0f} days: {est[-1]:.0f} ± {err[-1]:.0f} km', 'sub', 'end'))
+o.append(txt(float(P.X(N[i30])) + 8, float(P.Y(est[i30] + err[i30])) - 8, f'{N[i30]:.0f} days: {est[i30]:.0f} ± {err[i30]:.0f} km', 'sub', 'start'))
 ly = 336
-o.append(f'<circle class="s1f" cx="80" cy="{ly}" r="4.5"/>' + txt(90, ly + 4, 'TOAs in 30° bins, ±1σ'))
-o.append(f'<path class="s1" d="M250 {ly} h20"/>' + txt(276, ly + 4, 'the fit, with ±1σ on the right'))
-o.append(f'<path class="s2" d="M480 {ly} h20" style="stroke-dasharray:6 4"/>' + txt(506, ly + 4, 'the truth: 100 km east'))
+o.append(f'<circle class="s1f" cx="80" cy="{ly}" r="4"/>' + txt(90, ly + 4, 'blocks of 15 days, ±1σ'))
+o.append(f'<path class="s1" d="M250 {ly} h20"/>' + txt(276, ly + 4, 'the mean, and the fit with ±1σ'))
+o.append(f'<path class="s2" d="M480 {ly} h20" style="stroke-dasharray:6 4"/>' + txt(506, ly + 4, 'the truth'))
+o.append(f'<path class="thin" stroke-dasharray="2 3" d="M600 {ly} h20"/>' + txt(626, ly + 4, 'truth ± the predicted error'))
 svg = '''<figure class="scroll">
-<svg class="wide" viewBox="0 0 860 350" role="img" aria-label="Simulated TOA residuals of B0329+54 averaged by hour angle, with the fitted daily sine and the true one of a site 100 km east; and the east component of the fit against the number of days, converging on 100 km">
+<svg class="wide" viewBox="0 0 860 350" role="img" aria-label="A simulated year of the fixed panel: the daily difference of the two beams' residuals against its true value, and the offset along the determined axis fitted to the first N days, converging on the truth within its stated error">
   ''' + '\n  '.join(o) + f'''
 </svg>
-<figcaption><b>Figure 10.6.</b> The fit of Eqs. (10.12) to (10.15) on a simulated run: B0329+54, the true site 100 km east of the assumed one, a
-perfect clock, the pulsar followed through its pass by a receiver of about 3 m² (not the fixed panel). Left: the {len(t)} TOAs of 100 days
-minus the fitted constant, averaged in 30° bins of hour angle, with the fitted signal ({eq[0]:.1f} ± {eqErr[0]:.1f} km east,
-{eq[1]:+.1f} ± {eqErr[1]:.1f} km radial) and the true one. Right: the east component fitted to the first <var>N</var> days, with its error.
-Data: <code>runScenario</code>'s 100-day motion run (Claude's run, 23 Nov 2026).</figcaption>
+<figcaption><b>Figure 10.6.</b> The fit of Eqs. (10.12) to (10.15) on a simulated year of the fixed panel: both beams on B0329+54 at 5 m²,
+the true site 100 km east of the assumed one, a perfect clock. Left: the difference of the day's two residuals, Eq. (10.8), in blocks of
+15 days, with its mean ({muAll:.0f} ± {eAll:.0f} µs) and its true value ({dt.mean():.0f} µs). Right: the offset along the axis of Eq. (10.9)
+fitted to the first <var>N</var> days, with the fit's stated error; after {N[-1]:.0f} days it is {est[-1]:.0f} ± {err[-1]:.0f} km for a
+truth of {tru[-1]:.0f} km. The dotted lines are the truth plus and minus the predicted error. Data: <code>runScenario</code> with fixed
+beams (Claude's run, 10 Dec 2026).</figcaption>
 </figure>'''
 open('navnew_fit.svg', 'w').write(svg)

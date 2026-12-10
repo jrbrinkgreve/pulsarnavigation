@@ -621,3 +621,44 @@ A full `runAllTests` on the evening's code was started after these changes; its 
   about a dozen pages still mention the ship's filter in their text, with their links now going to the archive.
 - A reminder for the next session is in the memory: remind him to read the new page.
 - Another session's untracked log (`logs/2026-12-10_dm-limits.md`) was left alone.
+
+**Paused (Jasper: "can you pause the project for an hour? I need to drive home").** The full `runAllTests` on the
+evening's code was stopped by me at test 14 of 35 (13 had passed, none failed); it has to be run again from the start.
+The docs preview on port 8766 was stopped. Nothing of mine is left running. The two commits of the evening (`d666c70`,
+`56f6311`) are not pushed; this paragraph is not committed.
+
+**Resumed (Jasper: "Yes, push and rerun").** `d666c70` and `56f6311` pushed; the docs workflow published them, and the new
+page is live at https://jrbrinkgreve.github.io/pulsarnavigation/navigation.html (the archive answers at
+`navigation_old.html`). The full `runAllTests` was started again from the beginning. At that moment another session had
+an uncommitted edit in `tests/testDedisperseChannels.m` (not mine), so this run tests that file as it stands in the
+working tree, not as committed.
+
+## A simulated year of both beams, and the new Figure 10.6 (Jasper: "continue!")
+
+- Run: the repository script with its settings changed in a scratch copy (pulsars "B0329", fluxes "array5m2", nDays
+  365, `motion.on`, `beam.on`; the true site 100 km east, perfect clock), output in `data/scenario/
+  scenario_B0329_array5m2_clean_365d_motion_perfect_beams.mat`; then the fit after the first N days
+  (`.claude/runs/2026-12-10_beam/fit365.m`, output `fit365.txt` and `data/scenario/navpanel_fit_365d.txt`). Claude's run;
+  it ran beside the full test run.
+- Result: 730 TOAs, all good; SNR 16.11 / 15.22; TOA errors 328 / 348 µs; spread of (TOA − truth)/σ 1.034 (beam 1
+  1.007, beam 2 1.062), one beyond 3σ; reduced χ² 0.998; pChi2 < 0.05 for 5.1 %. The day's difference beam 2 − beam 1:
+  mean 88.8 µs (true 110.8 µs), scatter 485 µs against a stated 478 µs.
+
+  | Days | Estimate along the axis | Stated error | Off by (stated errors) |
+  |---|---|---|---|
+  | 10 | −18 km | 135 km | −0.84 |
+  | 30 | 71 km | 77 km | −0.32 |
+  | 60 | 124 km | 54 km | +0.52 |
+  | 100 | 109 km | 42 km | +0.32 |
+  | 200 | 83 km | 29 km | −0.42 |
+  | 365 | 75 km | 22 km | −0.96 |
+
+  The truth along the axis is 95.4 km. The stated errors follow the prediction (72 / 40 / 21 km) with the 4–7 % of the
+  offset site's weaker pass; every estimate lies within 1.2 stated errors. One draw of the noise, so no more than that.
+- Figure 10.6 is now this run (`gen_navnew_fit.py` rewritten: it reads the text file, no scipy): the day's difference in
+  blocks of 15 days against its true value, and the offset along the axis against N with the stated error and the
+  predicted one. Section 10.7's paragraph on the simulated check and the gap table in 10.8 follow it. Checked in the
+  preview: nine figures, no KaTeX error.
+- Not done, because another session has uncommitted edits in the same files (`tests.html`, `roadmap.html`,
+  `maintenance.html`): the tests page's count of 33 and its Figure 2, the roadmap row of the beam pass, a changelog row
+  for this figure.

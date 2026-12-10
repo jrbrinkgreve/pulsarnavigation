@@ -598,106 +598,157 @@ fit returns all three coordinates. For noise that follows the error bars the est
 <p>The stated error is honest: over 400 noise draws the east estimate scatters by 30.2 km against a stated 30.5 km
 (<a href="tests.html#navfit"><code>testNavFit</code></a>). Figure 10.6 shows the fit on a simulated run.</p>
 <figure class="scroll">
-<svg class="wide" viewBox="0 0 860 350" role="img" aria-label="Simulated TOA residuals of B0329+54 averaged by hour angle, with the fitted daily sine and the true one of a site 100 km east; and the east component of the fit against the number of days, converging on 100 km">
-  <text class="ttl" x="10.0" y="18.0" text-anchor="start">All 8764 TOAs of 100 days, by hour angle</text>
-  <path class="grid" d="M70 166.0 H410"/>
+<svg class="wide" viewBox="0 0 860 350" role="img" aria-label="A simulated year of the fixed panel: the daily difference of the two beams' residuals against its true value, and the offset along the determined axis fitted to the first N days, converging on the truth within its stated error">
+  <text class="ttl" x="10.0" y="18.0" text-anchor="start">The day's difference: beam 2 minus beam 1</text>
+  <path class="grid" d="M70 248.5 H410"/>
+  <path class="grid" d="M70 193.5 H410"/>
+  <path class="grid" d="M70 138.5 H410"/>
+  <path class="grid" d="M70 83.5 H410"/>
   <path class="axis" d="M70 276 H410"/>
   <path class="axis" d="M70 56 V276"/>
   <path class="axis" d="M70.0 276 v5"/>
-  <text class="sub" x="70.0" y="294" text-anchor="middle">-180°</text>
-  <path class="axis" d="M155.0 276 v5"/>
-  <text class="sub" x="155.0" y="294" text-anchor="middle">-90°</text>
-  <path class="axis" d="M240.0 276 v5"/>
-  <text class="sub" x="240.0" y="294" text-anchor="middle">0°</text>
-  <path class="axis" d="M325.0 276 v5"/>
-  <text class="sub" x="325.0" y="294" text-anchor="middle">90°</text>
+  <text class="sub" x="70.0" y="294" text-anchor="middle">0</text>
+  <path class="axis" d="M125.9 276 v5"/>
+  <text class="sub" x="125.9" y="294" text-anchor="middle">60</text>
+  <path class="axis" d="M181.8 276 v5"/>
+  <text class="sub" x="181.8" y="294" text-anchor="middle">120</text>
+  <path class="axis" d="M237.7 276 v5"/>
+  <text class="sub" x="237.7" y="294" text-anchor="middle">180</text>
+  <path class="axis" d="M293.6 276 v5"/>
+  <text class="sub" x="293.6" y="294" text-anchor="middle">240</text>
+  <path class="axis" d="M349.5 276 v5"/>
+  <text class="sub" x="349.5" y="294" text-anchor="middle">300</text>
   <path class="axis" d="M410.0 276 v5"/>
-  <text class="sub" x="410.0" y="294" text-anchor="middle">180°</text>
-  <path class="axis" d="M70 250.6 h-5"/>
-  <text class="sub" x="62" y="254.6" text-anchor="end">-200</text>
-  <path class="axis" d="M70 208.3 h-5"/>
-  <text class="sub" x="62" y="212.3" text-anchor="end">-100</text>
-  <path class="axis" d="M70 166.0 h-5"/>
-  <text class="sub" x="62" y="170.0" text-anchor="end">0</text>
-  <path class="axis" d="M70 123.7 h-5"/>
-  <text class="sub" x="62" y="127.7" text-anchor="end">100</text>
-  <path class="axis" d="M70 81.4 h-5"/>
-  <text class="sub" x="62" y="85.4" text-anchor="end">200</text>
-  <text class="sub" x="240.0" y="310" text-anchor="middle">hour angle H of the pulsar</text>
-  <text class="sub" x="70" y="48" text-anchor="start">mean residual − constant [µs]</text>
-  <path class="s2" d="M70.0 166.0 L72.8 170.3 L75.7 174.5 L78.5 178.8 L81.3 183.0 L84.2 187.2 L87.0 191.3 L89.8 195.3 L92.7 199.3 L95.5 203.1 L98.3 206.9 L101.2 210.5 L104.0 214.1 L106.8 217.5 L109.7 220.7 L112.5 223.8 L115.3 226.8 L118.2 229.6 L121.0 232.2 L123.8 234.6 L126.7 236.8 L129.5 238.9 L132.3 240.7 L135.2 242.4 L138.0 243.8 L140.8 245.0 L143.7 246.0 L146.5 246.8 L149.3 247.3 L152.2 247.7 L155.0 247.8 L157.8 247.7 L160.7 247.3 L163.5 246.8 L166.3 246.0 L169.2 245.0 L172.0 243.8 L174.8 242.4 L177.7 240.7 L180.5 238.9 L183.3 236.8 L186.2 234.6 L189.0 232.2 L191.8 229.6 L194.7 226.8 L197.5 223.8 L200.3 220.7 L203.2 217.5 L206.0 214.1 L208.8 210.5 L211.7 206.9 L214.5 203.1 L217.3 199.3 L220.2 195.3 L223.0 191.3 L225.8 187.2 L228.7 183.0 L231.5 178.8 L234.3 174.5 L237.2 170.3 L240.0 166.0 L242.8 161.7 L245.7 157.5 L248.5 153.2 L251.3 149.0 L254.2 144.8 L257.0 140.7 L259.8 136.7 L262.7 132.7 L265.5 128.9 L268.3 125.1 L271.2 121.5 L274.0 117.9 L276.8 114.5 L279.7 111.3 L282.5 108.2 L285.3 105.2 L288.2 102.4 L291.0 99.8 L293.8 97.4 L296.7 95.2 L299.5 93.1 L302.3 91.3 L305.2 89.6 L308.0 88.2 L310.8 87.0 L313.7 86.0 L316.5 85.2 L319.3 84.7 L322.2 84.3 L325.0 84.2 L327.8 84.3 L330.7 84.7 L333.5 85.2 L336.3 86.0 L339.2 87.0 L342.0 88.2 L344.8 89.6 L347.7 91.3 L350.5 93.1 L353.3 95.2 L356.2 97.4 L359.0 99.8 L361.8 102.4 L364.7 105.2 L367.5 108.2 L370.3 111.3 L373.2 114.5 L376.0 117.9 L378.8 121.5 L381.7 125.1 L384.5 128.9 L387.3 132.7 L390.2 136.7 L393.0 140.7 L395.8 144.8 L398.7 149.0 L401.5 153.2 L404.3 157.5 L407.2 161.7 L410.0 166.0" style="stroke-dasharray:6 4"><title>the true offset, 100 km east</title></path>
-  <path class="s1" d="M70.0 161.9 L72.8 165.8 L75.7 169.7 L78.5 173.6 L81.3 177.5 L84.2 181.3 L87.0 185.1 L89.8 188.9 L92.7 192.6 L95.5 196.2 L98.3 199.7 L101.2 203.2 L104.0 206.5 L106.8 209.7 L109.7 212.8 L112.5 215.8 L115.3 218.7 L118.2 221.4 L121.0 223.9 L123.8 226.3 L126.7 228.5 L129.5 230.6 L132.3 232.4 L135.2 234.1 L138.0 235.6 L140.8 237.0 L143.7 238.1 L146.5 239.0 L149.3 239.7 L152.2 240.3 L155.0 240.6 L157.8 240.7 L160.7 240.6 L163.5 240.3 L166.3 239.8 L169.2 239.1 L172.0 238.2 L174.8 237.1 L177.7 235.8 L180.5 234.3 L183.3 232.6 L186.2 230.8 L189.0 228.7 L191.8 226.5 L194.7 224.2 L197.5 221.6 L200.3 218.9 L203.2 216.1 L206.0 213.2 L208.8 210.1 L211.7 206.8 L214.5 203.5 L217.3 200.1 L220.2 196.6 L223.0 193.0 L225.8 189.3 L228.7 185.5 L231.5 181.7 L234.3 177.9 L237.2 174.0 L240.0 170.1 L242.8 166.2 L245.7 162.3 L248.5 158.4 L251.3 154.5 L254.2 150.7 L257.0 146.9 L259.8 143.1 L262.7 139.4 L265.5 135.8 L268.3 132.3 L271.2 128.8 L274.0 125.5 L276.8 122.3 L279.7 119.2 L282.5 116.2 L285.3 113.3 L288.2 110.6 L291.0 108.1 L293.8 105.7 L296.7 103.5 L299.5 101.4 L302.3 99.6 L305.2 97.9 L308.0 96.4 L310.8 95.0 L313.7 93.9 L316.5 93.0 L319.3 92.3 L322.2 91.7 L325.0 91.4 L327.8 91.3 L330.7 91.4 L333.5 91.7 L336.3 92.2 L339.2 92.9 L342.0 93.8 L344.8 94.9 L347.7 96.2 L350.5 97.7 L353.3 99.4 L356.2 101.2 L359.0 103.3 L361.8 105.5 L364.7 107.8 L367.5 110.4 L370.3 113.1 L373.2 115.9 L376.0 118.8 L378.8 121.9 L381.7 125.2 L384.5 128.5 L387.3 131.9 L390.2 135.4 L393.0 139.0 L395.8 142.7 L398.7 146.5 L401.5 150.3 L404.3 154.1 L407.2 158.0 L410.0 161.9"><title>the fitted offset: 91.2 km east, +5.0 km radial</title></path>
-  <path class="err" d="M84.2 215.4 V115.9"/>
-  <circle class="s1f" cx="84.2" cy="165.6" r="4.5"><title>37 TOAs, H from -180° to -150°: +1 ± 118 µs</title></circle>
-  <path class="err" d="M112.5 222.0 V200.2"/>
-  <circle class="s1f" cx="112.5" cy="211.1" r="4.5"><title>764 TOAs, H from -150° to -120°: -107 ± 26 µs</title></circle>
-  <path class="err" d="M140.8 260.6 V240.3"/>
-  <circle class="s1f" cx="140.8" cy="250.5" r="4.5"><title>887 TOAs, H from -120° to -90°: -200 ± 24 µs</title></circle>
-  <path class="err" d="M169.2 245.0 V224.8"/>
-  <circle class="s1f" cx="169.2" cy="234.9" r="4.5"><title>894 TOAs, H from -90° to -60°: -163 ± 24 µs</title></circle>
-  <path class="err" d="M197.5 227.1 V207.0"/>
-  <circle class="s1f" cx="197.5" cy="217.1" r="4.5"><title>895 TOAs, H from -60° to -30°: -121 ± 24 µs</title></circle>
-  <path class="err" d="M225.8 205.6 V185.4"/>
-  <circle class="s1f" cx="225.8" cy="195.5" r="4.5"><title>893 TOAs, H from -30° to 0°: -70 ± 24 µs</title></circle>
-  <path class="err" d="M254.2 150.8 V130.5"/>
-  <circle class="s1f" cx="254.2" cy="140.6" r="4.5"><title>880 TOAs, H from 0° to 30°: +60 ± 24 µs</title></circle>
-  <path class="err" d="M282.5 135.8 V115.7"/>
-  <circle class="s1f" cx="282.5" cy="125.8" r="4.5"><title>902 TOAs, H from 30° to 60°: +95 ± 24 µs</title></circle>
-  <path class="err" d="M310.8 92.2 V72.1"/>
-  <circle class="s1f" cx="310.8" cy="82.2" r="4.5"><title>901 TOAs, H from 60° to 90°: +198 ± 24 µs</title></circle>
-  <path class="err" d="M339.2 114.7 V94.6"/>
-  <circle class="s1f" cx="339.2" cy="104.7" r="4.5"><title>904 TOAs, H from 90° to 120°: +145 ± 24 µs</title></circle>
-  <path class="err" d="M367.5 116.7 V94.7"/>
-  <circle class="s1f" cx="367.5" cy="105.7" r="4.5"><title>756 TOAs, H from 120° to 150°: +143 ± 26 µs</title></circle>
-  <path class="err" d="M395.8 177.4 V93.2"/>
-  <circle class="s1f" cx="395.8" cy="135.3" r="4.5"><title>51 TOAs, H from 150° to 180°: +72 ± 100 µs</title></circle>
-  <text class="ttl" x="450.0" y="18.0" text-anchor="start">The east component fitted to the first N days</text>
-  <path class="grid" d="M510 227.1 H820"/>
-  <path class="grid" d="M510 178.2 H820"/>
-  <path class="grid" d="M510 129.3 H820"/>
-  <path class="grid" d="M510 80.4 H820"/>
+  <text class="sub" x="410.0" y="294" text-anchor="middle">365</text>
+  <path class="axis" d="M70 248.5 h-5"/>
+  <text class="sub" x="62" y="252.5" text-anchor="end">-200</text>
+  <path class="axis" d="M70 193.5 h-5"/>
+  <text class="sub" x="62" y="197.5" text-anchor="end">0</text>
+  <path class="axis" d="M70 138.5 h-5"/>
+  <text class="sub" x="62" y="142.5" text-anchor="end">200</text>
+  <path class="axis" d="M70 83.5 h-5"/>
+  <text class="sub" x="62" y="87.5" text-anchor="end">400</text>
+  <text class="sub" x="240.0" y="310" text-anchor="middle">day</text>
+  <text class="sub" x="70" y="48" text-anchor="start">difference of the two residuals [µs]</text>
+  <path class="s2" d="M70 163.0 H410" style="stroke-dasharray:6 4"><title>the true difference: 111 µs</title></path>
+  <path class="err" d="M77.0 233.4 V163.7"/>
+  <circle class="s1f" cx="77.0" cy="198.6" r="4"><title>days 1 to 15: -18 ± 127 µs</title></circle>
+  <path class="err" d="M91.0 184.3 V115.9"/>
+  <circle class="s1f" cx="91.0" cy="150.1" r="4"><title>days 16 to 30: +158 ± 124 µs</title></circle>
+  <path class="err" d="M104.9 155.8 V87.7"/>
+  <circle class="s1f" cx="104.9" cy="121.7" r="4"><title>days 31 to 45: +261 ± 124 µs</title></circle>
+  <path class="err" d="M118.9 188.2 V119.5"/>
+  <circle class="s1f" cx="118.9" cy="153.8" r="4"><title>days 46 to 60: +144 ± 125 µs</title></circle>
+  <path class="err" d="M132.9 264.3 V197.3"/>
+  <circle class="s1f" cx="132.9" cy="230.8" r="4"><title>days 61 to 75: -136 ± 122 µs</title></circle>
+  <path class="err" d="M146.8 107.8 V40.3"/>
+  <circle class="s1f" cx="146.8" cy="74.1" r="4"><title>days 76 to 90: +434 ± 123 µs</title></circle>
+  <path class="err" d="M160.8 217.9 V148.8"/>
+  <circle class="s1f" cx="160.8" cy="183.4" r="4"><title>days 91 to 105: +37 ± 125 µs</title></circle>
+  <path class="err" d="M174.8 230.7 V162.9"/>
+  <circle class="s1f" cx="174.8" cy="196.8" r="4"><title>days 106 to 120: -12 ± 123 µs</title></circle>
+  <path class="err" d="M188.8 239.0 V170.9"/>
+  <circle class="s1f" cx="188.8" cy="205.0" r="4"><title>days 121 to 135: -42 ± 124 µs</title></circle>
+  <path class="err" d="M202.7 228.5 V160.6"/>
+  <circle class="s1f" cx="202.7" cy="194.6" r="4"><title>days 136 to 150: -4 ± 123 µs</title></circle>
+  <path class="err" d="M216.7 172.0 V104.9"/>
+  <circle class="s1f" cx="216.7" cy="138.4" r="4"><title>days 151 to 165: +200 ± 122 µs</title></circle>
+  <path class="err" d="M230.7 150.7 V85.3"/>
+  <circle class="s1f" cx="230.7" cy="118.0" r="4"><title>days 166 to 180: +275 ± 119 µs</title></circle>
+  <path class="err" d="M244.7 221.5 V152.9"/>
+  <circle class="s1f" cx="244.7" cy="187.2" r="4"><title>days 181 to 195: +23 ± 125 µs</title></circle>
+  <path class="err" d="M258.6 245.0 V177.3"/>
+  <circle class="s1f" cx="258.6" cy="211.1" r="4"><title>days 196 to 210: -64 ± 123 µs</title></circle>
+  <path class="err" d="M272.6 253.0 V185.7"/>
+  <circle class="s1f" cx="272.6" cy="219.4" r="4"><title>days 211 to 225: -94 ± 122 µs</title></circle>
+  <path class="err" d="M286.6 190.9 V124.4"/>
+  <circle class="s1f" cx="286.6" cy="157.6" r="4"><title>days 226 to 240: +130 ± 121 µs</title></circle>
+  <path class="err" d="M300.5 240.8 V173.3"/>
+  <circle class="s1f" cx="300.5" cy="207.1" r="4"><title>days 241 to 255: -49 ± 123 µs</title></circle>
+  <path class="err" d="M314.5 252.1 V183.7"/>
+  <circle class="s1f" cx="314.5" cy="217.9" r="4"><title>days 256 to 270: -89 ± 125 µs</title></circle>
+  <path class="err" d="M328.5 152.3 V83.3"/>
+  <circle class="s1f" cx="328.5" cy="117.8" r="4"><title>days 271 to 285: +275 ± 125 µs</title></circle>
+  <path class="err" d="M342.5 170.9 V103.3"/>
+  <circle class="s1f" cx="342.5" cy="137.1" r="4"><title>days 286 to 300: +205 ± 123 µs</title></circle>
+  <path class="err" d="M356.4 190.7 V124.5"/>
+  <circle class="s1f" cx="356.4" cy="157.6" r="4"><title>days 301 to 315: +131 ± 120 µs</title></circle>
+  <path class="err" d="M370.4 223.8 V155.8"/>
+  <circle class="s1f" cx="370.4" cy="189.8" r="4"><title>days 316 to 330: +13 ± 124 µs</title></circle>
+  <path class="err" d="M384.4 170.0 V103.3"/>
+  <circle class="s1f" cx="384.4" cy="136.6" r="4"><title>days 331 to 345: +207 ± 121 µs</title></circle>
+  <path class="err" d="M398.4 167.4 V98.8"/>
+  <circle class="s1f" cx="398.4" cy="133.1" r="4"><title>days 346 to 360: +220 ± 125 µs</title></circle>
+  <path class="err" d="M412.3 289.8 V172.4"/>
+  <circle class="s1f" cx="412.3" cy="231.1" r="4"><title>days 361 to 375: -137 ± 213 µs</title></circle>
+  <path class="s1" d="M70 168.9 H410"><title>the mean of all days: 90 ± 25 µs</title></path>
+  <text class="sub" x="78.0" y="250.0" text-anchor="start">mean of all days: 90 ± 25 µs</text>
+  <text class="sub" x="78.0" y="266.0" text-anchor="start">true difference: 111 µs</text>
+  <text class="ttl" x="450.0" y="18.0" text-anchor="start">The offset along the axis, fitted to the first N days</text>
+  <path class="grid" d="M510 221.0 H820"/>
+  <path class="grid" d="M510 166.0 H820"/>
+  <path class="grid" d="M510 111.0 H820"/>
   <path class="axis" d="M510 276 H820"/>
   <path class="axis" d="M510 56 V276"/>
   <path class="axis" d="M510.0 276 v5"/>
   <text class="sub" x="510.0" y="294" text-anchor="middle">0</text>
-  <path class="axis" d="M572.0 276 v5"/>
-  <text class="sub" x="572.0" y="294" text-anchor="middle">20</text>
-  <path class="axis" d="M634.0 276 v5"/>
-  <text class="sub" x="634.0" y="294" text-anchor="middle">40</text>
-  <path class="axis" d="M696.0 276 v5"/>
-  <text class="sub" x="696.0" y="294" text-anchor="middle">60</text>
-  <path class="axis" d="M758.0 276 v5"/>
-  <text class="sub" x="758.0" y="294" text-anchor="middle">80</text>
+  <path class="axis" d="M561.0 276 v5"/>
+  <text class="sub" x="561.0" y="294" text-anchor="middle">60</text>
+  <path class="axis" d="M611.9 276 v5"/>
+  <text class="sub" x="611.9" y="294" text-anchor="middle">120</text>
+  <path class="axis" d="M662.9 276 v5"/>
+  <text class="sub" x="662.9" y="294" text-anchor="middle">180</text>
+  <path class="axis" d="M713.8 276 v5"/>
+  <text class="sub" x="713.8" y="294" text-anchor="middle">240</text>
+  <path class="axis" d="M764.8 276 v5"/>
+  <text class="sub" x="764.8" y="294" text-anchor="middle">300</text>
   <path class="axis" d="M820.0 276 v5"/>
-  <text class="sub" x="820.0" y="294" text-anchor="middle">100</text>
+  <text class="sub" x="820.0" y="294" text-anchor="middle">365</text>
   <path class="axis" d="M510 276.0 h-5"/>
-  <text class="sub" x="502" y="280.0" text-anchor="end">0</text>
-  <path class="axis" d="M510 227.1 h-5"/>
-  <text class="sub" x="502" y="231.1" text-anchor="end">50</text>
-  <path class="axis" d="M510 178.2 h-5"/>
-  <text class="sub" x="502" y="182.2" text-anchor="end">100</text>
-  <path class="axis" d="M510 129.3 h-5"/>
-  <text class="sub" x="502" y="133.3" text-anchor="end">150</text>
-  <path class="axis" d="M510 80.4 h-5"/>
-  <text class="sub" x="502" y="84.4" text-anchor="end">200</text>
-  <text class="sub" x="665.0" y="310" text-anchor="middle">days of TOAs, N</text>
-  <text class="sub" x="510" y="48" text-anchor="start">east component [km]</text>
-  <path class="s1band" d="M513.1 72.7 L516.2 102.5 L519.3 119.3 L522.4 129.7 L525.5 138.9 L528.6 153.2 L531.7 147.8 L534.8 152.1 L537.9 161.1 L541.0 171.1 L544.1 166.1 L547.2 169.5 L550.3 172.1 L553.4 177.0 L556.5 176.6 L559.6 181.5 L562.7 179.7 L565.8 181.0 L568.9 182.1 L572.0 180.1 L575.1 180.2 L578.2 184.4 L581.3 189.5 L584.4 194.0 L587.5 195.0 L590.6 192.4 L593.7 194.2 L596.8 192.3 L599.9 193.8 L603.0 193.7 L606.1 191.2 L609.2 188.2 L612.3 188.0 L615.4 187.2 L618.5 190.3 L621.6 190.6 L624.7 191.4 L627.8 189.9 L630.9 190.5 L634.0 191.4 L637.1 191.0 L640.2 190.4 L643.3 189.4 L646.4 186.4 L649.5 187.0 L652.6 185.1 L655.7 184.8 L658.8 186.6 L661.9 185.4 L665.0 184.3 L668.1 183.1 L671.2 184.6 L674.3 184.9 L677.4 186.1 L680.5 186.0 L683.6 187.6 L686.7 188.9 L689.8 189.2 L692.9 189.1 L696.0 189.0 L699.1 189.4 L702.2 188.0 L705.3 187.3 L708.4 187.4 L711.5 187.7 L714.6 187.2 L717.7 186.7 L720.8 186.3 L723.9 186.5 L727.0 186.6 L730.1 185.6 L733.2 186.5 L736.3 185.9 L739.4 185.2 L742.5 185.0 L745.6 185.8 L748.7 187.1 L751.8 186.6 L754.9 185.6 L758.0 185.6 L761.1 184.8 L764.2 184.6 L767.3 183.9 L770.4 184.1 L773.5 183.8 L776.6 183.8 L779.7 183.2 L782.8 182.9 L785.9 182.7 L789.0 182.9 L792.1 183.3 L795.2 183.6 L798.3 183.6 L801.4 183.7 L804.5 183.1 L807.6 182.7 L810.7 182.4 L813.8 182.2 L816.9 182.1 L820.0 181.8 L820.0 191.9 L816.9 192.2 L813.8 192.4 L810.7 192.6 L807.6 192.9 L804.5 193.3 L801.4 194.1 L798.3 194.0 L795.2 194.1 L792.1 193.8 L789.0 193.5 L785.9 193.3 L782.8 193.6 L779.7 193.9 L776.6 194.6 L773.5 194.7 L770.4 195.0 L767.3 194.9 L764.2 195.7 L761.1 195.9 L758.0 196.8 L754.9 196.9 L751.8 197.9 L748.7 198.5 L745.6 197.3 L742.5 196.6 L739.4 196.9 L736.3 197.6 L733.2 198.3 L730.1 197.5 L727.0 198.5 L723.9 198.5 L720.8 198.4 L717.7 198.9 L714.6 199.6 L711.5 200.1 L708.4 199.9 L705.3 199.9 L702.2 200.7 L699.1 202.2 L696.0 201.9 L692.9 202.1 L689.8 202.3 L686.7 202.1 L683.6 201.0 L680.5 199.5 L677.4 199.7 L674.3 198.6 L671.2 198.5 L668.1 197.1 L665.0 198.4 L661.9 199.7 L658.8 201.0 L655.7 199.4 L652.6 199.8 L649.5 201.9 L646.4 201.5 L643.3 204.7 L640.2 205.9 L637.1 206.7 L634.0 207.2 L630.9 206.6 L627.8 206.2 L624.7 207.9 L621.6 207.3 L618.5 207.2 L615.4 204.4 L612.3 205.4 L609.2 205.9 L606.1 209.2 L603.0 212.0 L599.9 212.5 L596.8 211.3 L593.7 213.5 L590.6 212.1 L587.5 215.0 L584.4 214.5 L581.3 210.4 L578.2 205.9 L575.1 202.1 L572.0 202.6 L568.9 205.2 L565.8 204.7 L562.7 204.0 L559.6 206.6 L556.5 202.6 L553.4 203.8 L550.3 200.1 L547.2 198.6 L544.1 196.4 L541.0 203.0 L537.9 194.6 L534.8 187.7 L531.7 185.9 L528.6 194.5 L525.5 183.8 L522.4 179.6 L519.3 176.6 L516.2 172.5 L513.1 171.4 Z"/>
-  <path class="s2" d="M510 178.2 H820" style="stroke-dasharray:6 4"><title>the true offset, 100 km east</title></path>
-  <path class="s1" d="M513.1 122.1 L516.2 137.5 L519.3 147.9 L522.4 154.7 L525.5 161.3 L528.6 173.9 L531.7 166.9 L534.8 169.9 L537.9 177.8 L541.0 187.1 L544.1 181.2 L547.2 184.0 L550.3 186.1 L553.4 190.4 L556.5 189.6 L559.6 194.1 L562.7 191.8 L565.8 192.8 L568.9 193.6 L572.0 191.4 L575.1 191.2 L578.2 195.1 L581.3 200.0 L584.4 204.2 L587.5 205.0 L590.6 202.2 L593.7 203.8 L596.8 201.8 L599.9 203.1 L603.0 202.9 L606.1 200.2 L609.2 197.1 L612.3 196.7 L615.4 195.8 L618.5 198.8 L621.6 199.0 L624.7 199.7 L627.8 198.0 L630.9 198.6 L634.0 199.3 L637.1 198.8 L640.2 198.2 L643.3 197.1 L646.4 194.0 L649.5 194.5 L652.6 192.5 L655.7 192.1 L658.8 193.8 L661.9 192.5 L665.0 191.4 L668.1 190.1 L671.2 191.5 L674.3 191.7 L677.4 192.9 L680.5 192.8 L683.6 194.3 L686.7 195.5 L689.8 195.7 L692.9 195.6 L696.0 195.4 L699.1 195.8 L702.2 194.4 L705.3 193.6 L708.4 193.7 L711.5 193.9 L714.6 193.4 L717.7 192.8 L720.8 192.3 L723.9 192.5 L727.0 192.6 L730.1 191.6 L733.2 192.4 L736.3 191.7 L739.4 191.0 L742.5 190.8 L745.6 191.5 L748.7 192.8 L751.8 192.3 L754.9 191.2 L758.0 191.2 L761.1 190.3 L764.2 190.2 L767.3 189.4 L770.4 189.5 L773.5 189.2 L776.6 189.2 L779.7 188.5 L782.8 188.3 L785.9 188.0 L789.0 188.2 L792.1 188.6 L795.2 188.8 L798.3 188.8 L801.4 188.9 L804.5 188.2 L807.6 187.8 L810.7 187.5 L813.8 187.3 L816.9 187.1 L820.0 186.9"><title>the fit to the first N days</title></path>
-  <circle class="s1f" cx="603.0" cy="202.9" r="4.5"><title>30 days: 74.8 ± 9.4 km</title></circle>
-  <text class="sub" x="603.0" y="238.0" text-anchor="middle">30 days: 74.8 ± 9.4 km</text>
-  <circle class="s1f" cx="820.0" cy="186.9" r="4.5"><title>100 days: 91.2 ± 5.1 km</title></circle>
-  <text class="sub" x="814.0" y="217.9" text-anchor="end">100 days: 91.2 ± 5.1 km</text>
-  <circle class="s1f" cx="80" cy="336" r="4.5"/><text class="sub" x="90.0" y="340.0" text-anchor="start">TOAs in 30° bins, ±1σ</text>
-  <path class="s1" d="M250 336 h20"/><text class="sub" x="276.0" y="340.0" text-anchor="start">the fit, with ±1σ on the right</text>
-  <path class="s2" d="M480 336 h20" style="stroke-dasharray:6 4"/><text class="sub" x="506.0" y="340.0" text-anchor="start">the truth: 100 km east</text>
+  <text class="sub" x="502" y="280.0" text-anchor="end">-100</text>
+  <path class="axis" d="M510 221.0 h-5"/>
+  <text class="sub" x="502" y="225.0" text-anchor="end">0</text>
+  <path class="axis" d="M510 166.0 h-5"/>
+  <text class="sub" x="502" y="170.0" text-anchor="end">100</text>
+  <path class="axis" d="M510 111.0 h-5"/>
+  <text class="sub" x="502" y="115.0" text-anchor="end">200</text>
+  <path class="axis" d="M510 56.0 h-5"/>
+  <text class="sub" x="502" y="60.0" text-anchor="end">300</text>
+  <text class="sub" x="665.0" y="310" text-anchor="middle">days of passes, N</text>
+  <text class="sub" x="510" y="48" text-anchor="start">offset along the axis [km]</text>
+  <path class="s1band" d="M514.2 56.0 L518.5 156.6 L522.7 172.4 L527.0 151.4 L535.5 139.8 L548.2 117.6 L561.0 123.2 L577.9 155.2 L594.9 138.3 L620.4 157.9 L645.9 164.3 L679.9 159.2 L722.3 171.2 L764.8 170.0 L820.0 168.1 L820.0 191.9 L764.8 196.2 L722.3 200.0 L679.9 191.5 L645.9 200.4 L620.4 198.0 L594.9 184.2 L577.9 206.6 L561.0 182.9 L548.2 186.4 L535.5 224.5 L527.0 255.3 L522.7 276.0 L518.5 276.0 L514.2 206.0 Z"/>
+  <path class="thin" stroke-dasharray="2 3" d="M514.2 71.3 L516.8 91.7 L519.4 103.1 L522.0 110.6 L524.5 115.9 L527.1 120.0 L529.7 123.3 L532.2 126.0 L534.8 128.3 L537.4 130.2 L539.9 131.9 L542.5 133.4 L545.1 134.7 L547.6 135.9 L550.2 136.9 L552.8 137.9 L555.4 138.8 L557.9 139.6 L560.5 140.3 L563.1 141.0 L565.6 141.7 L568.2 142.3 L570.8 142.8 L573.3 143.3 L575.9 143.8 L578.5 144.3 L581.0 144.7 L583.6 145.2 L586.2 145.6 L588.8 145.9 L591.3 146.3 L593.9 146.6 L596.5 147.0 L599.0 147.3 L601.6 147.6 L604.2 147.9 L606.7 148.1 L609.3 148.4 L611.9 148.7 L614.5 148.9 L617.0 149.2 L619.6 149.4 L622.2 149.6 L624.7 149.8 L627.3 150.0 L629.9 150.2 L632.4 150.4 L635.0 150.6 L637.6 150.8 L640.1 151.0 L642.7 151.1 L645.3 151.3 L647.9 151.5 L650.4 151.6 L653.0 151.8 L655.6 151.9 L658.1 152.1 L660.7 152.2 L663.3 152.3 L665.8 152.5 L668.4 152.6 L671.0 152.7 L673.5 152.9 L676.1 153.0 L678.7 153.1 L681.3 153.2 L683.8 153.3 L686.4 153.4 L689.0 153.5 L691.5 153.6 L694.1 153.8 L696.7 153.9 L699.2 154.0 L701.8 154.1 L704.4 154.1 L706.9 154.2 L709.5 154.3 L712.1 154.4 L714.7 154.5 L717.2 154.6 L719.8 154.7 L722.4 154.8 L724.9 154.9 L727.5 154.9 L730.1 155.0 L732.6 155.1 L735.2 155.2 L737.8 155.2 L740.3 155.3 L742.9 155.4 L745.5 155.5 L748.1 155.5 L750.6 155.6 L753.2 155.7 L755.8 155.7 L758.3 155.8 L760.9 155.9 L763.5 155.9 L766.0 156.0 L768.6 156.1 L771.2 156.1 L773.8 156.2 L776.3 156.2 L778.9 156.3 L781.5 156.4 L784.0 156.4 L786.6 156.5 L789.2 156.5 L791.7 156.6 L794.3 156.6 L796.9 156.7 L799.4 156.7 L802.0 156.8 L804.6 156.8 L807.2 156.9 L809.7 156.9 L812.3 157.0 L814.9 157.0 L817.4 157.1 L820.0 157.1"><title>the truth ± the predicted error, 72.2 km · √(30 / N)</title></path>
+  <path class="thin" stroke-dasharray="2 3" d="M514.2 265.8 L516.8 245.3 L519.4 234.0 L522.0 226.5 L524.5 221.1 L527.1 217.0 L529.7 213.7 L532.2 211.0 L534.8 208.8 L537.4 206.8 L539.9 205.2 L542.5 203.7 L545.1 202.4 L547.6 201.2 L550.2 200.1 L552.8 199.2 L555.4 198.3 L557.9 197.5 L560.5 196.7 L563.1 196.0 L565.6 195.4 L568.2 194.8 L570.8 194.2 L573.3 193.7 L575.9 193.2 L578.5 192.7 L581.0 192.3 L583.6 191.9 L586.2 191.5 L588.8 191.1 L591.3 190.8 L593.9 190.4 L596.5 190.1 L599.0 189.8 L601.6 189.5 L604.2 189.2 L606.7 188.9 L609.3 188.6 L611.9 188.4 L614.5 188.1 L617.0 187.9 L619.6 187.7 L622.2 187.5 L624.7 187.2 L627.3 187.0 L629.9 186.8 L632.4 186.6 L635.0 186.5 L637.6 186.3 L640.1 186.1 L642.7 185.9 L645.3 185.8 L647.9 185.6 L650.4 185.4 L653.0 185.3 L655.6 185.1 L658.1 185.0 L660.7 184.9 L663.3 184.7 L665.8 184.6 L668.4 184.5 L671.0 184.3 L673.5 184.2 L676.1 184.1 L678.7 184.0 L681.3 183.8 L683.8 183.7 L686.4 183.6 L689.0 183.5 L691.5 183.4 L694.1 183.3 L696.7 183.2 L699.2 183.1 L701.8 183.0 L704.4 182.9 L706.9 182.8 L709.5 182.7 L712.1 182.6 L714.7 182.5 L717.2 182.5 L719.8 182.4 L722.4 182.3 L724.9 182.2 L727.5 182.1 L730.1 182.0 L732.6 182.0 L735.2 181.9 L737.8 181.8 L740.3 181.7 L742.9 181.7 L745.5 181.6 L748.1 181.5 L750.6 181.4 L753.2 181.4 L755.8 181.3 L758.3 181.2 L760.9 181.2 L763.5 181.1 L766.0 181.1 L768.6 181.0 L771.2 180.9 L773.8 180.9 L776.3 180.8 L778.9 180.8 L781.5 180.7 L784.0 180.6 L786.6 180.6 L789.2 180.5 L791.7 180.5 L794.3 180.4 L796.9 180.4 L799.4 180.3 L802.0 180.3 L804.6 180.2 L807.2 180.2 L809.7 180.1 L812.3 180.1 L814.9 180.0 L817.4 180.0 L820.0 179.9"><title>the truth ± the predicted error, 72.2 km · √(30 / N)</title></path>
+  <path class="s2" d="M510 168.5 H820" style="stroke-dasharray:6 4"><title>the truth along the axis: 95.4 km</title></path>
+  <path class="s1" d="M514.2 102.3 L518.5 231.0 L522.7 232.7 L527.0 203.4 L535.5 182.1 L548.2 152.0 L561.0 153.0 L577.9 180.9 L594.9 161.2 L620.4 177.9 L645.9 182.4 L679.9 175.3 L722.3 185.6 L764.8 183.1 L820.0 180.0"><title>the fit to the first N days</title></path>
+  <circle class="s1f" cx="514.2" cy="102.3" r="3.5"><title>5 days: 215.8 ± 188.6 km</title></circle>
+  <circle class="s1f" cx="518.5" cy="231.0" r="3.5"><title>10 days: -18.2 ± 135.3 km</title></circle>
+  <circle class="s1f" cx="522.7" cy="232.7" r="3.5"><title>15 days: -21.3 ± 109.8 km</title></circle>
+  <circle class="s1f" cx="527.0" cy="203.4" r="3.5"><title>20 days: 32.0 ± 94.5 km</title></circle>
+  <circle class="s1f" cx="535.5" cy="182.1" r="3.5"><title>30 days: 70.6 ± 77.0 km</title></circle>
+  <circle class="s1f" cx="548.2" cy="152.0" r="3.5"><title>45 days: 125.5 ± 62.6 km</title></circle>
+  <circle class="s1f" cx="561.0" cy="153.0" r="3.5"><title>60 days: 123.6 ± 54.3 km</title></circle>
+  <circle class="s1f" cx="577.9" cy="180.9" r="3.5"><title>80 days: 72.9 ± 46.7 km</title></circle>
+  <circle class="s1f" cx="594.9" cy="161.2" r="3.5"><title>100 days: 108.7 ± 41.7 km</title></circle>
+  <circle class="s1f" cx="620.4" cy="177.9" r="3.5"><title>130 days: 78.3 ± 36.5 km</title></circle>
+  <circle class="s1f" cx="645.9" cy="182.4" r="3.5"><title>160 days: 70.2 ± 32.9 km</title></circle>
+  <circle class="s1f" cx="679.9" cy="175.3" r="3.5"><title>200 days: 83.0 ± 29.3 km</title></circle>
+  <circle class="s1f" cx="722.3" cy="185.6" r="3.5"><title>250 days: 64.4 ± 26.1 km</title></circle>
+  <circle class="s1f" cx="764.8" cy="183.1" r="3.5"><title>300 days: 69.0 ± 23.9 km</title></circle>
+  <circle class="s1f" cx="820.0" cy="180.0" r="3.5"><title>365 days: 74.6 ± 21.6 km</title></circle>
+  <text class="sub" x="816.0" y="209.9" text-anchor="end">365 days: 75 ± 22 km</text>
+  <text class="sub" x="543.5" y="131.8" text-anchor="start">30 days: 71 ± 77 km</text>
+  <circle class="s1f" cx="80" cy="336" r="4"/><text class="sub" x="90.0" y="340.0" text-anchor="start">blocks of 15 days, ±1σ</text>
+  <path class="s1" d="M250 336 h20"/><text class="sub" x="276.0" y="340.0" text-anchor="start">the mean, and the fit with ±1σ</text>
+  <path class="s2" d="M480 336 h20" style="stroke-dasharray:6 4"/><text class="sub" x="506.0" y="340.0" text-anchor="start">the truth</text>
+  <path class="thin" stroke-dasharray="2 3" d="M600 336 h20"/><text class="sub" x="626.0" y="340.0" text-anchor="start">truth ± the predicted error</text>
 </svg>
-<figcaption><b>Figure 10.6.</b> The fit of Eqs. (10.12) to (10.15) on a simulated run: B0329+54, the true site 100 km east of the assumed one, a
-perfect clock, the pulsar followed through its pass by a receiver of about 3 m² (not the fixed panel). Left: the 8764 TOAs of 100 days
-minus the fitted constant, averaged in 30° bins of hour angle, with the fitted signal (91.2 ± 5.1 km east,
-+5.0 ± 6.5 km radial) and the true one. Right: the east component fitted to the first <var>N</var> days, with its error.
-Data: <code>runScenario</code>'s 100-day motion run (Claude's run, 23 Nov 2026).</figcaption>
+<figcaption><b>Figure 10.6.</b> The fit of Eqs. (10.12) to (10.15) on a simulated year of the fixed panel: both beams on B0329+54 at 5 m²,
+the true site 100 km east of the assumed one, a perfect clock. Left: the difference of the day's two residuals, Eq. (10.8), in blocks of
+15 days, with its mean (90 ± 25 µs) and its true value (111 µs). Right: the offset along the axis of Eq. (10.9)
+fitted to the first <var>N</var> days, with the fit's stated error; after 365 days it is 75 ± 22 km for a
+truth of 95 km. The dotted lines are the truth plus and minus the predicted error. Data: <code>runScenario</code> with fixed
+beams (Claude's run, 10 Dec 2026).</figcaption>
 </figure>
 <p>Two refinements keep Eq. (10.13) honest on real TOAs. The first is in the rows. A TOA merges sub-integrations over minutes to
 hours, so its residual is an average, and its row must be the same average:</p>
@@ -941,8 +992,8 @@ sin 52°, which uses the known height.</p>
 three hour angles give both axes, with north five times weaker than east. The mount and the followed pulsar are what-ifs. Every error
 falls as one over the square root of the number of days (Figure 10.9). With the constant and the height both known, both beams give
 51 km along one axis and 409 km across it after 30 days.</p>
-<p>One simulated run checks the first row of both beams (<code>runScenario</code> with fixed beams, 30 days, the true site 100 km east of the assumed one, a perfect clock; Claude's run).
-It gives 60 TOAs, with an SNR of 16.0 and 14.8 per pass and TOA errors of 331 and 357 µs. The fit states 77 km along the axis and finds 71 km where the truth is 95 km, a third of its stated error low.
+<p>One simulated year checks the rows of both beams (<code>runScenario</code> with fixed beams, the true site 100 km east of the assumed one, a perfect clock; Claude's run; Figure 10.6).
+It gives 730 TOAs, all good, with an SNR of 16.1 and 15.2 per pass and TOA errors of 328 and 348 µs; the errors scatter by 1.03 of their stated size. The truth along the axis is 95 km. After 30 days the fit states 77 km and finds 71 km; after 100 days 42 km and 109 km; after a year 22 km and 75 km, one stated error low.
 The pass is 4 % weaker than predicted because the true site has it 6 minutes earlier than the observer expects, so the weights sit off the true pass. Without an offset the run gives 16.7 and 15.5, and 74 km.</p>
 <figure class="scroll">
 <svg class="wide" viewBox="0 0 860 452" role="img" aria-label="The predicted error against the number of days on logarithmic axes. Both beams: 72.2, 39.5 and 20.7 km along one axis after 30, 100 and 365 days. The panel turned halfway: east 39.0, 21.4 and 15.8 km and north 216.2, 118.4 and 87.7 km after 60, 200 and 365 days. A mount with five hour angles a day after 30 days: east 20.9 km, north 81.2 km. The pulsar followed for 30 days: east 5.7 km, north 9.1 km">
@@ -1019,7 +1070,7 @@ and the followed pulsar are what-ifs.</figcaption>
 <p>The time at which the pulsar is strongest in a pass gives the longitude by itself. It is known to about ±72 s per pass, which is
 0.30° of longitude, or 20 km east at 52° N. This is a direction measurement, not a result of the timing chain. It needs the panel's
 tilt surveyed to 0.1°, which is 12 km, and any radio source gives it. The numbers are an estimate, not a simulation.</p></div>
-<p>One run of 30 days is a check, not a budget. What is still missing?</p>
+<p>One simulated year of one configuration is a check, not a budget. What is still missing?</p>
 
 <a id="next"></a>
 <h2 id="gaps">10.8 What is not built, and what was set aside</h2>
@@ -1028,7 +1079,7 @@ for that, and what the fit still lacks.</p>
 <div class="table-wrap"><table>
 <tr><th>Gap</th><th>State</th><th>Where it is tracked</th></tr>
 <tr><td>The pass through a fixed beam in the scenario run (<code>runScenario</code>)</td><td><span class="badge written">built, Claude's runs</span></td><td><a href="roadmap.html">roadmap</a>, action R1</td></tr>
-<tr><td>Simulated runs at 5 m² for every row of the budget, to replace the predictions of this page</td><td><span class="badge todo">one 30-day check run</span></td><td><a href="roadmap.html">roadmap</a>, action R1</td></tr>
+<tr><td>Simulated runs at 5 m² for every row of the budget, to replace the predictions of this page</td><td><span class="badge todo">one year of both beams</span></td><td><a href="roadmap.html">roadmap</a>, action R1</td></tr>
 <tr><td>The fit's rows weighted through a pass, Eq. (10.14)</td><td><span class="badge todo">not built</span></td><td>Section 10.5</td></tr>
 <tr><td>The known height as a prior row</td><td><span class="badge todo">not built</span></td><td>Section 10.5</td></tr>
 <tr><td>A gate for TOAs far from the fit</td><td><span class="badge todo">not built</span></td><td><a href="roadmap.html">roadmap</a>, risk register FM-26</td></tr>
