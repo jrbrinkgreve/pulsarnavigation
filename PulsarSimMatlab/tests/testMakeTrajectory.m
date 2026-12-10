@@ -12,6 +12,12 @@ inverse (ECEF -> geodetic by Bowring's iteration, not the code's forward formula
   2. Custom: uniform motion as PosFcn; the default velocity (central difference) equals the true
      one (1e-9); frame checked.
   3. Input checks: unknown type, missing Lat, bad Frame -> refused with their ids.
+  4. The frame of an offset site (10 Dec 2026): with 'OffsetENU' [100 km 0 0] the east / north / up
+     vectors are those of the moved point. Truth: the inverse gives the moved point's lat, lon, h;
+     a site built directly there has the same point (1e-6 m) and the same frame (1e-12). The frame
+     is orthonormal (1e-12); its longitude is 1.46 deg east of the base's and its zenith 0.90 deg
+     from the base's (100 km / (N cos lat) and 100 km / (N + h), 1e-3 relative); a north and an up
+     offset pass the same comparison; with no offset the frame is the base's, bit for bit.
 Errors at the end if any check fails. (21 Oct 2026, block D1a.)
 %}
 
@@ -64,6 +70,30 @@ ok3 = all(cellfun(@strcmp, ids(:, 1), ids(:, 2)));
 fprintf('3. input checks: %d of %d refused with the right id: %s\n', nnz(cellfun(@strcmp, ids(:, 1), ids(:, 2))), ...
     size(ids, 1), passStr(ok3));
 if ~ok3, fails{end+1} = 'input checks'; end
+
+% ---------------------------------------------------------------------------------
+% 4. The frame of an offset site
+% ---------------------------------------------------------------------------------
+e4 = zeros(3, 2);                                      % per offset: point [m], frame
+offs = [100e3 0 0; 0 100e3 0; 30e3 -40e3 500];
+for j = 1:3
+    so = makeTrajectory('fixed', 'Lat', 52, 'Lon', 5, 'Height', 30, 'OffsetENU', offs(j, :));
+    [la4, lo4, h4] = ecefToGeodetic(so.ecef);
+    sd = makeTrajectory('fixed', 'Lat', la4, 'Lon', lo4, 'Height', h4);
+    e4(j, :) = [norm(sd.ecef - so.ecef), max(abs(sd.enu - so.enu), [], 'all')];
+    if j == 1, E4 = so.enu; lonE = lo4; end
+end
+Nn = a / sqrt(1 - f * (2 - f) * sind(52)^2);
+dLon = rad2deg(100e3 / ((Nn + 30) * cosd(52)));       % 100 km east in longitude [deg]: 1.46
+dZen = acosd(min(1, E4(:, 3).' * E(:, 3)));            % between the two zeniths [deg]
+s0 = makeTrajectory('fixed', 'Lat', 52, 'Lon', 5, 'Height', 30, 'OffsetENU', [0 0 0]);
+ok4 = all(e4(:, 1) < 1e-6) && all(e4(:, 2) < 1e-12) && max(abs(E4.' * E4 - eye(3)), [], 'all') < 1e-12 && ...
+      abs((lonE - 5) / dLon - 1) < 1e-3 && abs(dZen / rad2deg(100e3 / (Nn + 30)) - 1) < 1e-3 && ...
+      isequal(s0.enu, s1.enu) && isequal(s0.ecef, s1.ecef);
+fprintf(['4. offset site: a site built at the moved point agrees to %.1e m and %.1e in the frame (three offsets); ' ...
+         '100 km east: longitude +%.4f deg (%.4f expected), zenith turned %.4f deg; no offset: frame bit-identical %d: %s\n'], ...
+    max(e4(:, 1)), max(e4(:, 2)), lonE - 5, dLon, dZen, isequal(s0.enu, s1.enu), passStr(ok4));
+if ~ok4, fails{end+1} = 'offset frame'; end
 
 if isempty(fails)
     fprintf('testMakeTrajectory: ALL PASSED\n');
