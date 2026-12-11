@@ -662,3 +662,17 @@ working tree, not as committed.
 - Not done, because another session has uncommitted edits in the same files (`tests.html`, `roadmap.html`,
   `maintenance.html`): the tests page's count of 33 and its Figure 2, the roadmap row of the beam pass, a changelog row
   for this figure.
+
+**The full test run on the evening's code: 35 of 35 passed, 28.6 min** (Claude's run, started after the push of
+`56f6311`; output `.claude/runs/2026-12-10_beam/runAllTests_evening2.txt`). The two new tests are among them
+(`testBeamGain` 0.1 s, `testWeightSubints` 4.1 s), and so are `testMakeTrajectory` with its new check and every test
+that uses a site. Two remarks: the run tested `tests/testDedisperseChannels.m` as another session had it on disk,
+uncommitted (it passed, 15.6 s); and the year-long two-beam simulation ran beside it for part of the time, which touches
+no test file. Neither new test is in `runAllTests`' ordered list yet, so they run at the end with a note.
+
+## 11 Dec 2026: the docs site taken offline again (Jasper: "maybe we can pull that github page, no need to update it online every time")
+
+The workflow `.github/workflows/docs-pages.yml` is removed from the repository and GitHub Pages is switched off for it,
+so a push no longer publishes anything and https://jrbrinkgreve.github.io/pulsarnavigation/ no longer exists. The docs
+are read locally again: the `docs` preview (port 8765), or `docs-alt` (8766) when that port is taken. The reminder to
+read the new navigation page was given on 11 Dec and its memory entry removed.
